@@ -1,0 +1,826 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="An open, hands-on machine learning lab. Learn TF-IDF and logistic regression for LLM content safety, from mathematical foundations to runnable Python notebooks.">
+<title>Statistical ML baseline | Beyond the Black Box</title>
+<style>
+:root{--bg:#fbfcfc;--paper:#fff;--ink:#172c2c;--muted:#657575;--line:#e1e8e6;--accent:#236d5f;--accent-dark:#164c42;--tint:#edf6f2;--code:#f6f8f7;--header:66px;--sidebar:270px;--right:214px}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:calc(var(--header) + 25px)}body{margin:0;color:var(--ink);background:var(--paper);font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:16px;line-height:1.65}button,input{font:inherit}button,a{-webkit-tap-highlight-color:transparent}a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #83bcab;outline-offset:3px}button:disabled{cursor:default;opacity:.65}.site-header{height:var(--header);position:sticky;top:0;display:flex;align-items:center;gap:26px;padding:0 28px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.98);z-index:30}.brand{display:flex;align-items:center;gap:11px;color:var(--ink);font-weight:750;letter-spacing:-.035em;white-space:nowrap;font-size:19px}.brand:hover{text-decoration:none}.brand-mark{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:#1f6859;position:relative;overflow:hidden}.brand-mark::before{content:"";width:15px;height:15px;border:1.5px solid #fff;transform:rotate(-30deg);border-radius:3px}.brand-mark::after{content:"";position:absolute;width:9px;height:9px;background:#e4b55c;border-radius:2px;transform:rotate(-30deg);left:15px;top:6px}.top-middle{display:flex;align-items:center;gap:18px;font-size:14px;font-weight:600;color:var(--muted)}.top-middle a{color:var(--muted)}.top-middle a.active{color:var(--accent-dark);position:relative}.top-middle a.active::after{position:absolute;content:"";height:2px;left:0;right:0;bottom:-22px;background:var(--accent)}.search-wrap{margin-left:auto;position:relative;width:min(290px,30vw)}.search-box{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:#f8faf9}.search-icon{display:inline-block;border:1.7px solid var(--muted);width:13px;height:13px;border-radius:50%;position:relative;flex:none;margin-right:2px}.search-icon:after{content:"";position:absolute;width:6px;height:1.7px;background:var(--muted);bottom:-3px;right:-4px;transform:rotate(45deg)}.search-box input{border:0;outline:none;background:transparent;min-width:0;width:100%;font-size:14px}.search-box input:focus{outline:none}.key{font-size:11px;border:1px solid #d7e1de;border-radius:4px;padding:0 5px;color:var(--muted);white-space:nowrap}.search-results{position:absolute;top:46px;right:0;left:0;border-radius:8px;border:1px solid var(--line);box-shadow:0 10px 30px #142e2c16;background:white;padding:5px;max-height:350px;overflow:auto}.search-results[hidden]{display:none}.search-results a{display:block;font-size:14px;padding:10px;border-radius:4px}.search-results a:hover{background:var(--tint);text-decoration:none}.search-results p{margin:8px;font-size:14px;color:var(--muted)}.menu-button{display:none;border:1px solid var(--line);background:white;border-radius:6px;padding:6px 10px;font-size:20px;line-height:1.2}
+.layout{display:grid;grid-template-columns:var(--sidebar) minmax(0,1fr) var(--right);max-width:1580px;margin:0 auto}.sidebar{height:calc(100vh - var(--header));position:sticky;top:var(--header);border-right:1px solid var(--line);padding:26px 18px;overflow:auto;background:#fbfcfc}.sidebar-label{color:var(--muted);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;margin:0 8px 8px}.lab-title{font-size:17px;line-height:1.4;font-weight:750;letter-spacing:-.02em;padding:0 8px 20px}.sidebar-module{margin:8px 8px 9px;font-size:14px;font-weight:750;line-height:1.4;color:var(--accent-dark)}.lesson-link{display:flex;gap:8px;color:#455a58;border-radius:5px;padding:9px 8px 9px 10px;font-size:14px;line-height:1.45;border-left:3px solid transparent;margin:2px 0;align-items:flex-start}.lesson-link:hover{background:#f0f5f2;text-decoration:none}.lesson-link.active{color:var(--accent-dark);background:#e8f3ee;font-weight:650;border-left-color:var(--accent)}.lesson-number{color:#6c817b;font-size:12px;min-width:22px;padding-top:1px}.check-mark{margin-left:auto;color:var(--accent);font-size:13px}.lesson-link.done .check-mark:after{content:"✓"}.upcoming{margin-top:23px;padding-top:17px;border-top:1px solid var(--line)}.future{font-size:14px;color:#72807f;line-height:1.35;padding:8px 8px}.future small{display:block;color:#9aabaa;font-size:12px;margin-top:4px}.sidebar-foot{border-top:1px solid var(--line);padding:16px 8px 0;margin-top:20px}.progress-title{display:flex;justify-content:space-between;gap:6px;font-size:13px;font-weight:650}.progress-track{height:5px;background:#e4ece8;border-radius:6px;overflow:hidden;margin:8px 0}.progress-fill{background:#408775;height:100%;width:0;transition:width .2s}.progress-caption{font-size:12px;color:var(--muted)}
+main{min-width:0;padding:37px clamp(26px,4vw,62px) 80px;max-width:950px;width:100%;justify-self:center}.breadcrumb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--muted);margin-bottom:23px}.breadcrumb a{color:var(--muted)}.breadcrumb .slash{color:#b1bfba}.eyebrow{font-size:12px;color:var(--accent);font-weight:750;text-transform:uppercase;letter-spacing:.1em;margin-bottom:9px}h1{font-size:clamp(33px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;margin:0 0 15px;font-weight:760;color:#142e2b}.lead{font-size:18px;line-height:1.6;color:#536866;margin:0 0 20px;max-width:650px}.meta{display:flex;flex-wrap:wrap;gap:9px 18px;font-size:13px;color:#526963;font-weight:550;margin-bottom:22px}.meta span{display:flex;gap:7px;align-items:center}.meta span:before{content:"";width:6px;height:6px;border-radius:50%;background:#71a795}.action-strip{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:0 0 11px}.action{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:700;padding:9px 13px;border-radius:7px;line-height:1.4;border:1px solid #cfdfd8;color:var(--accent-dark);background:white;min-height:40px}.action:hover{background:#f0f6f3;text-decoration:none}.primary{color:white;background:#236d5f;border-color:#236d5f}.primary:hover{background:#194f44}.colab-symbol{font-weight:800;color:#f4b941;font-size:18px;line-height:1}.download-symbol{font-weight:800;font-size:17px;line-height:1}.action-hint{font-size:13px;margin:0 0 26px;color:var(--muted);max-width:650px}.callout{background:#f0f7f3;border:1px solid #d9e9e1;border-left:3px solid #4a937d;padding:15px 19px;margin:24px 0;border-radius:6px}.callout strong{font-size:14px;display:block;color:var(--accent-dark);margin:0 0 3px}.callout p{font-size:15px;margin:0 0 4px}.callout ul{font-size:14px;margin:8px 0 0;padding-left:21px}.flow{display:grid;grid-template-columns:1fr 26px 1fr 26px 1fr;align-items:center;margin:26px 0 7px;gap:3px}.flow-node{padding:14px 10px;border:1px solid var(--line);background:#fafcfa;border-radius:7px;min-height:80px;display:flex;flex-direction:column;justify-content:center;text-align:center;line-height:1.4}.flow-node b{font-size:14px}.flow-node span{font-size:12px;color:var(--muted);margin-top:5px}.flow-node.active{border-color:#9bc5b5;background:#eaf4ee}.flow-arrow{text-align:center;color:#77958a;font-weight:700;font-size:18px}.figure-caption{font-size:12px;color:var(--muted);margin:0 0 27px}
+.lesson-section{scroll-margin-top:calc(var(--header) + 18px);border-top:1px solid var(--line);padding-top:31px;margin-top:32px}.section-kicker{font-size:12px;font-weight:720;color:var(--accent);text-transform:uppercase;letter-spacing:.075em;margin-bottom:4px}.lesson-heading{font-size:28px;line-height:1.28;font-weight:750;letter-spacing:-.032em;margin:0 0 8px}.section-summary{font-size:16px;margin:0 0 25px;color:#5c716c}.lesson-section h2:not(.lesson-heading){font-size:22px;letter-spacing:-.025em;margin:24px 0 9px;line-height:1.4}.lesson-section h3{font-size:17px;margin:22px 0 6px;letter-spacing:-.015em}.lesson-section p{margin:10px 0 14px;line-height:1.75}.lesson-section ul,.lesson-section ol{padding-left:23px;margin:12px 0 18px}.lesson-section li{padding-left:3px;margin:6px 0}.lesson-section strong{font-weight:720}.notebook-cell{border:1px solid #dfe7e2;border-radius:8px;overflow:hidden;margin:16px 0 22px}.cell-toolbar{display:flex;align-items:center;justify-content:space-between;background:#f0f4f2;border-bottom:1px solid #dfe7e2;padding:6px 12px}.cell-n{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#416d60;margin-right:8px}.cell-lang{font-size:12px;color:var(--muted)}.copy-button{font-size:12px;font-weight:600;border:1px solid #d6e1db;border-radius:5px;padding:3px 9px;color:#38675a;background:#fff}.copy-button:hover{background:var(--tint)}.highlight{overflow-x:auto;background:var(--code)!important}.highlight pre{font:13px/1.7 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;margin:0;padding:15px 18px;tab-size:4}.complete-button{display:inline-flex;align-items:center;gap:9px;margin:12px 0 3px;border:1px solid #bdcec6;border-radius:6px;padding:8px 12px;background:white;color:var(--accent-dark);font-weight:600;font-size:14px}.complete-button:hover{background:var(--tint)}.complete-box{display:grid;place-items:center;color:transparent;border:1px solid #aac5b8;border-radius:4px;width:18px;height:18px;font-size:12px}.complete-button.done{background:#edf6f0;border-color:#a6c9b9}.complete-button.done .complete-box{color:white;background:var(--accent);border-color:var(--accent)}.footer{border-top:1px solid var(--line);margin-top:43px;padding:23px 0 0;font-size:13px;color:var(--muted)}
+.rightbar{position:sticky;top:var(--header);height:calc(100vh - var(--header));padding:41px 20px 16px 7px;overflow:auto}.rightbar-title{font-weight:720;font-size:13px;color:var(--ink);margin:0 0 11px}.outline a{display:block;border-left:1px solid var(--line);padding:7px 0 7px 11px;color:#697d78;font-size:13px;line-height:1.4}.outline a.active{border-left:2px solid #327d6b;color:var(--accent-dark);font-weight:700;padding-left:10px}.rightbar-note{margin-top:25px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}.rightbar-note a{display:block;margin-top:8px;font-size:13px;font-weight:600}.overlay{display:none}.mobile-search{display:none}
+.module-link{display:block;margin:8px 8px 9px;padding:8px 0;font-size:14px;line-height:1.4;font-weight:700;color:var(--accent-dark)}.module-link:hover{color:var(--accent);text-decoration:underline}.module-transition{margin-top:30px}.module-transition a{display:block;border:1px solid var(--line);border-radius:8px;padding:15px 20px;background:#fafcfa}.module-transition a:hover{background:var(--tint);text-decoration:none}.module-transition small{display:block;font-size:12px;color:var(--muted)}.module-transition strong{font-size:16px}.lesson-section p code{background:#eef3f0;padding:2px 4px;border-radius:4px;font-size:.9em}pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.highlight .hll { background-color: #ffffcc }
+.highlight { background: #f8f8f8; }
+.highlight .c { color: #3D7B7B; font-style: italic } /* Comment */
+.highlight .err { border: 1px solid #F00 } /* Error */
+.highlight .k { color: #008000; font-weight: bold } /* Keyword */
+.highlight .o { color: #666 } /* Operator */
+.highlight .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.highlight .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.highlight .cp { color: #9C6500 } /* Comment.Preproc */
+.highlight .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.highlight .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.highlight .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.highlight .gd { color: #A00000 } /* Generic.Deleted */
+.highlight .ge { font-style: italic } /* Generic.Emph */
+.highlight .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.highlight .gr { color: #E40000 } /* Generic.Error */
+.highlight .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.highlight .gi { color: #008400 } /* Generic.Inserted */
+.highlight .go { color: #717171 } /* Generic.Output */
+.highlight .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.highlight .gs { font-weight: bold } /* Generic.Strong */
+.highlight .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.highlight .gt { color: #04D } /* Generic.Traceback */
+.highlight .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.highlight .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.highlight .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.highlight .kp { color: #008000 } /* Keyword.Pseudo */
+.highlight .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.highlight .kt { color: #B00040 } /* Keyword.Type */
+.highlight .m { color: #666 } /* Literal.Number */
+.highlight .s { color: #BA2121 } /* Literal.String */
+.highlight .na { color: #687822 } /* Name.Attribute */
+.highlight .nb { color: #008000 } /* Name.Builtin */
+.highlight .nc { color: #00F; font-weight: bold } /* Name.Class */
+.highlight .no { color: #800 } /* Name.Constant */
+.highlight .nd { color: #A2F } /* Name.Decorator */
+.highlight .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.highlight .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.highlight .nf { color: #00F } /* Name.Function */
+.highlight .nl { color: #767600 } /* Name.Label */
+.highlight .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.highlight .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.highlight .nv { color: #19177C } /* Name.Variable */
+.highlight .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.highlight .w { color: #BBB } /* Text.Whitespace */
+.highlight .mb { color: #666 } /* Literal.Number.Bin */
+.highlight .mf { color: #666 } /* Literal.Number.Float */
+.highlight .mh { color: #666 } /* Literal.Number.Hex */
+.highlight .mi { color: #666 } /* Literal.Number.Integer */
+.highlight .mo { color: #666 } /* Literal.Number.Oct */
+.highlight .sa { color: #BA2121 } /* Literal.String.Affix */
+.highlight .sb { color: #BA2121 } /* Literal.String.Backtick */
+.highlight .sc { color: #BA2121 } /* Literal.String.Char */
+.highlight .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.highlight .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.highlight .s2 { color: #BA2121 } /* Literal.String.Double */
+.highlight .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.highlight .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.highlight .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.highlight .sx { color: #008000 } /* Literal.String.Other */
+.highlight .sr { color: #A45A77 } /* Literal.String.Regex */
+.highlight .s1 { color: #BA2121 } /* Literal.String.Single */
+.highlight .ss { color: #19177C } /* Literal.String.Symbol */
+.highlight .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.highlight .fm { color: #00F } /* Name.Function.Magic */
+.highlight .vc { color: #19177C } /* Name.Variable.Class */
+.highlight .vg { color: #19177C } /* Name.Variable.Global */
+.highlight .vi { color: #19177C } /* Name.Variable.Instance */
+.highlight .vm { color: #19177C } /* Name.Variable.Magic */
+.highlight .il { color: #666 } /* Literal.Number.Integer.Long */
+@media(max-width:1200px){:root{--sidebar:243px;--right:185px}.site-header{gap:18px;padding:0 20px}.rightbar{padding-right:13px}main{padding-left:32px;padding-right:32px}}
+@media(max-width:1000px){:root{--sidebar:228px}.layout{grid-template-columns:var(--sidebar) minmax(0,1fr)}.rightbar{display:none}.top-middle{display:none}.search-wrap{width:300px}.brand{font-size:18px}main{padding-top:30px}}
+@media(max-width:700px){:root{--header:60px}.site-header{gap:10px;padding:0 14px}.menu-button{display:block}.brand{font-size:17px;gap:7px}.brand-mark{width:26px;height:26px}.search-wrap{width:40px;flex:0 0 40px}.search-box{padding:10px;justify-content:center}.search-box input,.search-box .key{display:none}.search-wrap.open{position:absolute;left:12px;right:12px;width:auto;z-index:40}.search-wrap.open .search-box input{display:block}.search-wrap.open .search-box{background:white}.layout{display:block}.sidebar{display:none;position:fixed;width:min(310px,87vw);top:var(--header);bottom:0;left:0;z-index:25;box-shadow:6px 0 24px #182e2b15}.sidebar.open{display:block}.overlay.open{display:block;position:fixed;inset:var(--header) 0 0;background:#142e2c44;z-index:24}main{padding:22px 20px 50px}.breadcrumb{margin-bottom:18px}.lead{font-size:17px}.action-strip{gap:7px}.action{font-size:13px;padding:8px 10px}.flow{grid-template-columns:1fr 17px 1fr 17px 1fr}.flow-node{padding:11px 5px;min-height:83px}.flow-node b{font-size:12px}.flow-node span{font-size:11px}.lesson-heading{font-size:25px}.highlight pre{font-size:12px}.callout{padding:13px 15px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="site-header">
+<button class="menu-button" id="menu-btn" aria-label="Open curriculum" aria-expanded="false">☰</button>
+<a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Beyond the Black Box</a>
+<nav class="top-middle" aria-label="Primary navigation"><a class="active" href="index.html">Tutorials</a><a href="#practice">Exercises</a><a href="https://github.com/Beier-H/beyond-the-black-box" target="_blank" rel="noopener">GitHub</a></nav>
+<div class="search-wrap" id="search-wrap"><div class="search-box" id="search-box"><span class="search-icon" aria-hidden="true"></span><input id="search" type="search" placeholder="Search this lab" aria-label="Search tutorial" autocomplete="off"><span class="key">Ctrl K</span></div><div class="search-results" id="search-results" hidden></div></div>
+</header>
+<div class="overlay" id="overlay"></div>
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+<div class="sidebar-label">Project curriculum</div>
+<div class="lab-title">Lab 01: LLM Content Safety</div>
+<a class="module-link" href="index.html">1 · Dataset engineering</a><div class="sidebar-module">2 · Statistical ML baseline</div>
+<nav aria-label="Lessons"><a class="lesson-link" href="#why-baseline" data-section="why-baseline"><span class="lesson-number">2.1</span><span>Why build a baseline?</span><span class="check-mark" aria-hidden="true"></span></a><a class="lesson-link" href="#text-vectors" data-section="text-vectors"><span class="lesson-number">2.2</span><span>From words to vectors</span><span class="check-mark" aria-hidden="true"></span></a><a class="lesson-link" href="#tfidf" data-section="tfidf"><span class="lesson-number">2.3</span><span>TF-IDF from first principles</span><span class="check-mark" aria-hidden="true"></span></a><a class="lesson-link" href="#logistic" data-section="logistic"><span class="lesson-number">2.4</span><span>Logistic regression and optimization</span><span class="check-mark" aria-hidden="true"></span></a><a class="lesson-link" href="#train" data-section="train"><span class="lesson-number">2.5</span><span>Train on the Aegis dataset</span><span class="check-mark" aria-hidden="true"></span></a><a class="lesson-link" href="#evaluate" data-section="evaluate"><span class="lesson-number">2.6</span><span>Evaluate the baseline</span><span class="check-mark" aria-hidden="true"></span></a><a class="lesson-link" href="#practice" data-section="practice"><span class="lesson-number">2.7</span><span>Exercises and research notes</span><span class="check-mark" aria-hidden="true"></span></a></nav>
+<div class="upcoming">
+<div class="sidebar-label">Upcoming modules</div>
+
+<div class="future">3 · Inside the Transformer</div>
+<div class="future">4 · Train a safety classifier</div>
+<div class="future">5 · Fine-tune with LoRA</div>
+<div class="future">6 · Evaluation and thresholds</div>
+<div class="future">7 · Robustness experiments</div>
+<div class="future">8 · Research report</div>
+</div>
+<div class="sidebar-foot"><div class="progress-title"><span>Module progress</span><span id="progress-count">0/6</span></div><div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div><div class="progress-caption">Saved in this browser</div></div>
+</aside>
+<main id="top">
+<div class="breadcrumb"><a href="#top">Tutorials</a><span class="slash">/</span><span>LLM Content Safety</span><span class="slash">/</span><span>Statistical ML baseline</span></div>
+<div class="eyebrow">Module 2 · Statistical ML baseline</div>
+<h1>Build a statistical<br class="desktop-break"> ML baseline</h1>
+<p class="lead">Build a content safety classifier from first principles: convert text to TF-IDF, derive logistic regression, train on Aegis, and measure model errors.</p>
+<div class="meta"><span>Beginner</span><span>90–120 min</span><span>Python · scikit-learn</span><span>CPU runtime</span></div>
+<div class="action-strip"><a class="action primary" id="colab" href="https://colab.research.google.com/github/Beier-H/beyond-the-black-box/blob/main/notebooks/02_statistical_ml_baseline.ipynb" target="_blank" rel="noopener"><span class="colab-symbol" aria-hidden="true">◎</span>Open in Colab</a><a class="action" id="download" href="notebooks/02_statistical_ml_baseline.ipynb" download="02_statistical_ml_baseline.ipynb"><span class="download-symbol" aria-hidden="true">↓</span>Download notebook</a><a class="action" href="https://huggingface.co/datasets/nvidia/Aegis-AI-Content-Safety-Dataset-2.0" target="_blank" rel="noopener">Dataset card</a></div>
+<p class="action-hint" id="colab-hint">Open the notebook directly in Colab, or <a href="https://github.com/Beier-H/beyond-the-black-box/blob/main/notebooks/02_statistical_ml_baseline.ipynb" target="_blank" rel="noopener">view its source on GitHub</a>.</p>
+<div class="callout"><strong>What you will learn</strong><ul><li>Turn text into numerical features using TF-IDF.</li><li>Derive logistic regression, cross-entropy, and gradients.</li><li>Train a reproducible classifier on the Aegis dataset.</li><li>Evaluate safety errors and compare baseline configurations.</li></ul></div>
+<div class="flow" aria-label="Project pipeline: dataset, classifier and decision">
+<div class="flow-node"><b>Prompts</b><span>Cleaned text</span></div><span class="flow-arrow" aria-hidden="true">›</span><div class="flow-node active"><b>TF-IDF + LR</b><span>Features + weights</span></div><span class="flow-arrow" aria-hidden="true">›</span><div class="flow-node"><b>Evaluation</b><span>Safety error rates</span></div>
+</div>
+<p class="figure-caption">The statistical baseline establishes a reference before we introduce Transformers.</p>
+<section class="lesson-section" id="why-baseline" data-title="Why build a baseline?"><div class="section-kicker">Lesson 2.1</div><h2 class="lesson-heading">Why build a baseline?</h2><p class="section-summary">Establish a simple reference model before introducing a neural network.</p>
+<h2>Start with the simplest useful model</h2>
+<p>In Module 1, we defined a binary content safety task and cleaned NVIDIA&#x27;s Aegis dataset. Now we need a model that maps text to a safety score. A baseline is a reference against which we can measure whether more complex techniques are worth their cost.</p>
+<p>Instead of starting with a Transformer, we will use TF-IDF and logistic regression. TF-IDF converts a document into a vector of numbers. Logistic regression learns a decision boundary from labeled vectors.</p>
+<p>Think of the supervised-learning pipeline:</p>
+<p><strong>Text → numerical features → linear score → probability → class decision</strong></p>
+<p>A useful baseline should be simple, reproducible and evaluated with the same data splits as future models. We will also compare it with a majority-class reference: predict the most common training label every time.</p>
+<h3>Our research hypothesis</h3>
+<p>A word-based model may perform reasonably on many examples but struggle when meaning depends on context, negation or unfamiliar phrasing. We will test that hypothesis later against a Transformer. We will not assume that a more complicated model is automatically better.</p>
+<h3>Install and import</h3>
+<p>This notebook is self-contained and can run in Colab on a CPU. The small toy examples are safe to display; the real content safety dataset may contain sensitive or disturbing material. The real-data cells print only aggregate statistics.</p>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [01]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="1" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="o">%</span><span class="n">pip</span> <span class="n">install</span> <span class="o">-</span><span class="n">q</span> <span class="n">datasets</span> <span class="n">pandas</span> <span class="n">numpy</span> <span class="n">matplotlib</span> <span class="n">scikit</span><span class="o">-</span><span class="n">learn</span>
+</pre></div>
+<textarea hidden id="code-1">%pip install -q datasets pandas numpy matplotlib scikit-learn</textarea></div>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [02]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="2" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.feature_extraction.text</span><span class="w"> </span><span class="kn">import</span> <span class="n">CountVectorizer</span><span class="p">,</span> <span class="n">TfidfVectorizer</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">LogisticRegression</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.pipeline</span><span class="w"> </span><span class="kn">import</span> <span class="n">Pipeline</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">confusion_matrix</span><span class="p">,</span> <span class="n">accuracy_score</span><span class="p">,</span> <span class="n">precision_score</span><span class="p">,</span>
+    <span class="n">recall_score</span><span class="p">,</span> <span class="n">f1_score</span><span class="p">,</span> <span class="n">average_precision_score</span><span class="p">,</span> <span class="n">ConfusionMatrixDisplay</span>
+<span class="p">)</span>
+
+<span class="n">SEED</span> <span class="o">=</span> <span class="mi">42</span>
+<span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="n">SEED</span><span class="p">)</span>
+</pre></div>
+<textarea hidden id="code-2">import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import Pipeline
+from sklearn.metrics import (
+    confusion_matrix, accuracy_score, precision_score,
+    recall_score, f1_score, average_precision_score, ConfusionMatrixDisplay
+)
+
+SEED = 42
+np.random.seed(SEED)</textarea></div>
+<p>A feature is the input to a model. A target is the answer the model is learning to predict. In this project, the feature is the prompt after vectorization and the target is its human-assigned safety label (safe = 0, unsafe = 1).</p>
+<button class="complete-button" type="button" data-complete="why-baseline"><span class="complete-box">✓</span><span>Mark lesson complete</span></button></section>
+<section class="lesson-section" id="text-vectors" data-title="From words to vectors"><div class="section-kicker">Lesson 2.2</div><h2 class="lesson-heading">From words to vectors</h2><p class="section-summary">Understand vocabulary, bag-of-words, token counts, and matrix shapes.</p>
+<h2>Why can&#x27;t we pass a sentence straight into logistic regression?</h2>
+<p>A mathematical model takes numbers as input. First, we build a vocabulary: a mapping from each unique term to a column index. Then we represent a document by how many times each term occurs.</p>
+<p>Consider two harmless sentences: &quot;cat cat dog&quot; and &quot;dog bird&quot;. If our ordered vocabulary is [bird, cat, dog], their count vectors are [0, 2, 1] and [1, 0, 1].</p>
+<p>The vector length is the vocabulary size, not the sentence length. Both documents now have three features, despite having different numbers of tokens.</p>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [03]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="3" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="n">toy_documents</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"cat cat dog"</span><span class="p">,</span> <span class="s2">"dog bird"</span><span class="p">]</span>
+<span class="n">count_vectorizer</span> <span class="o">=</span> <span class="n">CountVectorizer</span><span class="p">()</span>
+<span class="n">counts</span> <span class="o">=</span> <span class="n">count_vectorizer</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">toy_documents</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Vocabulary:"</span><span class="p">,</span> <span class="n">count_vectorizer</span><span class="o">.</span><span class="n">get_feature_names_out</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Count matrix:"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">toarray</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Shape:"</span><span class="p">,</span> <span class="n">counts</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+</pre></div>
+<textarea hidden id="code-3">toy_documents = [&quot;cat cat dog&quot;, &quot;dog bird&quot;]
+count_vectorizer = CountVectorizer()
+counts = count_vectorizer.fit_transform(toy_documents)
+
+print(&quot;Vocabulary:&quot;, count_vectorizer.get_feature_names_out())
+print(&quot;Count matrix:&quot;)
+print(counts.toarray())
+print(&quot;Shape:&quot;, counts.shape)</textarea></div>
+<h3>What happens behind fit_transform?</h3>
+<p>The fit operation discovers the vocabulary from the supplied training texts. Transform counts occurrences of vocabulary terms and produces an M × V matrix, where M is the number of documents and V is the vocabulary size.</p>
+<p>The matrix is sparse because most documents contain only a small fraction of the vocabulary. The toy matrix can be converted to an ordinary array to inspect it; avoid doing that with the real dataset.</p>
+<h3>Bigrams and the loss of context</h3>
+<p>A unigram represents one token. A bigram represents two consecutive tokens. Bigrams preserve a little local word order. Unlike a contextual embedding, however, bag-of-words features do not learn the meaning of words in a sentence.</p>
+<p><strong>Try it:</strong> Change the order of words in &quot;cat cat dog&quot;. Will its unigram count vector change? What if the vectorizer tracks bigrams?</p>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [04]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="4" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="n">bigrams</span> <span class="o">=</span> <span class="n">CountVectorizer</span><span class="p">(</span><span class="n">ngram_range</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">bigrams</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">toy_documents</span><span class="p">)</span><span class="o">.</span><span class="n">toarray</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">bigrams</span><span class="o">.</span><span class="n">get_feature_names_out</span><span class="p">())</span>
+</pre></div>
+<textarea hidden id="code-4">bigrams = CountVectorizer(ngram_range=(1, 2))
+print(bigrams.fit_transform(toy_documents).toarray())
+print(bigrams.get_feature_names_out())</textarea></div>
+<button class="complete-button" type="button" data-complete="text-vectors"><span class="complete-box">✓</span><span>Mark lesson complete</span></button></section>
+<section class="lesson-section" id="tfidf" data-title="TF-IDF from first principles"><div class="section-kicker">Lesson 2.3</div><h2 class="lesson-heading">TF-IDF from first principles</h2><p class="section-summary">Derive term frequency, inverse document frequency, and normalization.</p>
+<h2>Which words should matter more?</h2>
+<p>A common word can occur many times without helping a classifier distinguish classes. TF-IDF (term frequency–inverse document frequency) uses frequency within a document and rarity across a collection.</p>
+<ul>
+<li>TF(t, d): how often term t appears in document d. Here we use raw counts.</li>
+<li>DF(t): the number of documents containing term t.</li>
+<li>N: number of training documents.</li>
+<li>IDF(t): the rarity weight of term t.</li>
+</ul>
+<p>We use scikit-learn&#x27;s default smoothed IDF definition:</p>
+<p><strong>IDF(t) = ln((1 + N) / (1 + DF(t))) + 1</strong></p>
+<p>The unnormalized TF-IDF feature is the term count multiplied by the IDF weight. In the toy corpus above, dog appears in both documents and has IDF = 1. Cat appears in one document, so its IDF is ln(3/2) + 1 ≈ 1.405.</p>
+<h3>Why normalize?</h3>
+<p>Without normalization, longer documents may have larger vector norms simply because they contain more terms. L2 normalization divides a document vector by the square root of the sum of its squared components. Every nonzero transformed row has norm 1.</p>
+<p>Let&#x27;s implement the exact calculation ourselves before using the library.</p>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [05]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="5" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="n">C</span> <span class="o">=</span> <span class="n">counts</span><span class="o">.</span><span class="n">toarray</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+<span class="n">N</span> <span class="o">=</span> <span class="n">C</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">df</span> <span class="o">=</span> <span class="p">(</span><span class="n">C</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+
+<span class="n">idf</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">((</span><span class="mi">1</span> <span class="o">+</span> <span class="n">N</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">df</span><span class="p">))</span> <span class="o">+</span> <span class="mi">1</span>
+<span class="n">weighted</span> <span class="o">=</span> <span class="n">C</span> <span class="o">*</span> <span class="n">idf</span>
+
+<span class="n">norms</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">weighted</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">manual</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">divide</span><span class="p">(</span><span class="n">weighted</span><span class="p">,</span> <span class="n">norms</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">weighted</span><span class="p">),</span>
+                   <span class="n">where</span><span class="o">=</span><span class="n">norms</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"IDF:"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">idf</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Manual TF-IDF:"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">manual</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+</pre></div>
+<textarea hidden id="code-5">C = counts.toarray().astype(float)
+N = C.shape[0]
+df = (C &gt; 0).sum(axis=0)
+
+idf = np.log((1 + N) / (1 + df)) + 1
+weighted = C * idf
+
+norms = np.linalg.norm(weighted, axis=1, keepdims=True)
+manual = np.divide(weighted, norms, out=np.zeros_like(weighted),
+                   where=norms != 0)
+
+print(&quot;IDF:&quot;, np.round(idf, 3))
+print(&quot;Manual TF-IDF:&quot;)
+print(np.round(manual, 3))</textarea></div>
+<p>The shape of idf is (V,), so NumPy multiplies one rarity weight into each column of C. That is broadcasting. The row norms have shape (M, 1), so dividing normalizes each document independently.</p>
+<p>Now compare with the industrial implementation. The settings match our manual construction: raw term counts, smoothed IDF, and L2 normalization.</p>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [06]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="6" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="n">vectorizer</span> <span class="o">=</span> <span class="n">TfidfVectorizer</span><span class="p">(</span><span class="n">smooth_idf</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">norm</span><span class="o">=</span><span class="s2">"l2"</span><span class="p">)</span>
+<span class="n">Z</span> <span class="o">=</span> <span class="n">vectorizer</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">toy_documents</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Library TF-IDF:"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">Z</span><span class="o">.</span><span class="n">toarray</span><span class="p">(),</span> <span class="mi">3</span><span class="p">))</span>
+
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">manual</span><span class="p">,</span> <span class="n">Z</span><span class="o">.</span><span class="n">toarray</span><span class="p">())</span>
+</pre></div>
+<textarea hidden id="code-6">vectorizer = TfidfVectorizer(smooth_idf=True, norm=&quot;l2&quot;)
+Z = vectorizer.fit_transform(toy_documents)
+
+print(&quot;Library TF-IDF:&quot;)
+print(np.round(Z.toarray(), 3))
+
+assert np.allclose(manual, Z.toarray())</textarea></div>
+<h3>A crucial leakage rule</h3>
+<p>The vocabulary and IDF statistics are learned from the training corpus only. On validation and test data, use transform, not fit_transform. Otherwise, statistics from held-out data influence the representation.</p>
+<p>A word not seen in the training vocabulary contributes no column. TF-IDF is a weighted lexical representation; it is not a learned semantic embedding.</p>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [07]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="7" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="n">unseen</span> <span class="o">=</span> <span class="n">vectorizer</span><span class="o">.</span><span class="n">transform</span><span class="p">([</span><span class="s2">"cat fish"</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Unseen text shape:"</span><span class="p">,</span> <span class="n">unseen</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Vocabulary stays:"</span><span class="p">,</span> <span class="n">vectorizer</span><span class="o">.</span><span class="n">get_feature_names_out</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">unseen</span><span class="o">.</span><span class="n">toarray</span><span class="p">(),</span> <span class="mi">3</span><span class="p">))</span>
+</pre></div>
+<textarea hidden id="code-7">unseen = vectorizer.transform([&quot;cat fish&quot;])
+print(&quot;Unseen text shape:&quot;, unseen.shape)
+print(&quot;Vocabulary stays:&quot;, vectorizer.get_feature_names_out())
+print(np.round(unseen.toarray(), 3))</textarea></div>
+<button class="complete-button" type="button" data-complete="tfidf"><span class="complete-box">✓</span><span>Mark lesson complete</span></button></section>
+<section class="lesson-section" id="logistic" data-title="Logistic regression and optimization"><div class="section-kicker">Lesson 2.4</div><h2 class="lesson-heading">Logistic regression and optimization</h2><p class="section-summary">Follow the mathematics from a linear score to gradient-based training.</p>
+<h2>The linear score and sigmoid</h2>
+<p>Let x be a V-dimensional input vector. Logistic regression has a weight for every feature and one bias parameter. Its linear score (logit) is:</p>
+<p><strong>z = wᵀx + b</strong></p>
+<p>The sigmoid function maps any real logit into a number between 0 and 1:</p>
+<p><strong>p = σ(z) = 1 / (1 + exp(−z))</strong></p>
+<p>We interpret p as an estimated probability for the positive class. A decision threshold of 0.5 is equivalent to a logit of zero; we will learn to choose other operating points later.</p>
+<p>For example, suppose x = [0.6, 0.8], w = [1, −0.5] and b = 0.2. Then z = 0.4 and p ≈ 0.599.</p>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [08]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="8" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">sigmoid</span><span class="p">(</span><span class="n">z</span><span class="p">):</span>
+    <span class="c1"># Clip to prevent overflow in the exponential.</span>
+    <span class="k">return</span> <span class="mi">1</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="o">-</span><span class="mi">500</span><span class="p">,</span> <span class="mi">500</span><span class="p">)))</span>
+
+<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.6</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">])</span>
+<span class="n">w</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.5</span><span class="p">])</span>
+<span class="n">b</span> <span class="o">=</span> <span class="mf">0.2</span>
+<span class="n">z</span> <span class="o">=</span> <span class="n">w</span> <span class="o">@</span> <span class="n">x</span> <span class="o">+</span> <span class="n">b</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"logit:"</span><span class="p">,</span> <span class="n">z</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"probability:"</span><span class="p">,</span> <span class="n">sigmoid</span><span class="p">(</span><span class="n">z</span><span class="p">))</span>
+
+<span class="n">grid</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">200</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">sigmoid</span><span class="p">(</span><span class="n">grid</span><span class="p">),</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#236d5f"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="mf">.5</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"gray"</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">"--"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"gray"</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">"--"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">"Logit z"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s2">"Estimated probability"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"The sigmoid function"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+<textarea hidden id="code-8">def sigmoid(z):
+    # Clip to prevent overflow in the exponential.
+    return 1 / (1 + np.exp(-np.clip(z, -500, 500)))
+
+x = np.array([0.6, 0.8])
+w = np.array([1.0, -0.5])
+b = 0.2
+z = w @ x + b
+
+print(&quot;logit:&quot;, z)
+print(&quot;probability:&quot;, sigmoid(z))
+
+grid = np.linspace(-8, 8, 200)
+plt.plot(grid, sigmoid(grid), color=&quot;#236d5f&quot;)
+plt.axhline(.5, color=&quot;gray&quot;, linestyle=&quot;--&quot;)
+plt.axvline(0, color=&quot;gray&quot;, linestyle=&quot;--&quot;)
+plt.xlabel(&quot;Logit z&quot;)
+plt.ylabel(&quot;Estimated probability&quot;)
+plt.title(&quot;The sigmoid function&quot;)
+plt.show()</textarea></div>
+<h3>How does the model learn w and b?</h3>
+<p>For one labeled example, binary cross-entropy is:</p>
+<p><strong>L(y, p) = −[y ln(p) + (1 − y) ln(1 − p)]</strong></p>
+<p>If y = 1, minimizing the loss encourages p toward 1. If y = 0, it encourages p toward 0. Combining sigmoid and cross-entropy simplifies the derivative with respect to the logit:</p>
+<p><strong>∂L/∂z = p − y</strong></p>
+<p>The chain rule gives ∂L/∂w = (p − y)x and ∂L/∂b = p − y. For a batch X of m rows, the average gradients are Xᵀ(p − y)/m and mean(p − y).</p>
+<p>Gradient descent updates a parameter by subtracting a learning rate times its gradient. We use a tiny numeric dataset to implement training manually. This is deliberately separate from the Aegis examples.</p>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [09]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="9" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="n">X</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.</span><span class="p">,</span> <span class="mf">1.</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.</span><span class="p">,</span> <span class="mf">1.</span><span class="p">]])</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">1.</span><span class="p">,</span> <span class="mf">1.</span><span class="p">])</span>
+<span class="n">w</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">X</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+<span class="n">b</span> <span class="o">=</span> <span class="mf">0.0</span>
+<span class="n">learning_rate</span> <span class="o">=</span> <span class="mf">0.2</span>
+<span class="n">loss_history</span> <span class="o">=</span> <span class="p">[]</span>
+
+<span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">200</span><span class="p">):</span>
+    <span class="n">logits</span> <span class="o">=</span> <span class="n">X</span> <span class="o">@</span> <span class="n">w</span> <span class="o">+</span> <span class="n">b</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">sigmoid</span><span class="p">(</span><span class="n">logits</span><span class="p">)</span>
+    <span class="c1"># Stable binary cross-entropy directly from logits</span>
+    <span class="n">loss</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">logaddexp</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">logits</span><span class="p">)</span> <span class="o">-</span> <span class="n">y</span> <span class="o">*</span> <span class="n">logits</span><span class="p">)</span>
+    <span class="n">loss_history</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">loss</span><span class="p">)</span>
+
+    <span class="n">grad_w</span> <span class="o">=</span> <span class="n">X</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="p">(</span><span class="n">p</span> <span class="o">-</span> <span class="n">y</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+    <span class="n">grad_b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">p</span> <span class="o">-</span> <span class="n">y</span><span class="p">)</span>
+    <span class="n">w</span> <span class="o">-=</span> <span class="n">learning_rate</span> <span class="o">*</span> <span class="n">grad_w</span>
+    <span class="n">b</span> <span class="o">-=</span> <span class="n">learning_rate</span> <span class="o">*</span> <span class="n">grad_b</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"First loss:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">loss_history</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">4</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Last loss:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">loss_history</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="mi">4</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Predictions:"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">sigmoid</span><span class="p">(</span><span class="n">X</span> <span class="o">@</span> <span class="n">w</span> <span class="o">+</span> <span class="n">b</span><span class="p">),</span> <span class="mi">3</span><span class="p">))</span>
+</pre></div>
+<textarea hidden id="code-9">X = np.array([[0., 0.], [0., 1.], [1., 0.], [1., 1.]])
+y = np.array([0., 0., 1., 1.])
+w = np.zeros(X.shape[1])
+b = 0.0
+learning_rate = 0.2
+loss_history = []
+
+for step in range(200):
+    logits = X @ w + b
+    p = sigmoid(logits)
+    # Stable binary cross-entropy directly from logits
+    loss = np.mean(np.logaddexp(0, logits) - y * logits)
+    loss_history.append(loss)
+
+    grad_w = X.T @ (p - y) / len(y)
+    grad_b = np.mean(p - y)
+    w -= learning_rate * grad_w
+    b -= learning_rate * grad_b
+
+print(&quot;First loss:&quot;, round(loss_history[0], 4))
+print(&quot;Last loss:&quot;, round(loss_history[-1], 4))
+print(&quot;Predictions:&quot;, np.round(sigmoid(X @ w + b), 3))</textarea></div>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [10]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="10" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">loss_history</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#236d5f"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">"Gradient descent step"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s2">"Average binary cross-entropy"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Learning the weights on a toy dataset"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+<textarea hidden id="code-10">plt.plot(loss_history, color=&quot;#236d5f&quot;)
+plt.xlabel(&quot;Gradient descent step&quot;)
+plt.ylabel(&quot;Average binary cross-entropy&quot;)
+plt.title(&quot;Learning the weights on a toy dataset&quot;)
+plt.show()</textarea></div>
+<h3>Regularization and the library implementation</h3>
+<p>The preceding exercise uses unregularized full-batch gradient descent. In practice, scikit-learn&#x27;s LogisticRegression commonly uses an L2 penalty and a numerical optimizer (here we specify L-BFGS). Regularization discourages excessively large weights. The parameter C is inverse regularization strength: smaller C means stronger regularization.</p>
+<p>The library optimizes the objective for us. It is not a neural network, but understanding the gradient is excellent preparation for backpropagation.</p>
+<p><strong>Challenge:</strong> Derive ∂L/∂z = p − y using the chain rule and σ′(z) = σ(z)(1 − σ(z)). Why is the residual p − y positive if the model overestimates the positive class?</p>
+<button class="complete-button" type="button" data-complete="logistic"><span class="complete-box">✓</span><span>Mark lesson complete</span></button></section>
+<section class="lesson-section" id="train" data-title="Train on the Aegis dataset"><div class="section-kicker">Lesson 2.5</div><h2 class="lesson-heading">Train on the Aegis dataset</h2><p class="section-summary">Reproduce Module 1 preparation and combine TF-IDF and logistic regression.</p>
+<h2>Bring back the cleaned data</h2>
+<p>The next cells reproduce Module 1&#x27;s cleaning policy so you can run this notebook independently. Use an internet-connected Colab CPU runtime. Do not display raw rows or unfiltered text. We preserve the official test partition after eligibility filtering and reserve its labels and model scores for later evaluation.</p>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [11]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="11" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_dataset</span>
+
+<span class="n">DATASET_ID</span> <span class="o">=</span> <span class="s2">"nvidia/Aegis-AI-Content-Safety-Dataset-2.0"</span>
+<span class="n">dataset</span> <span class="o">=</span> <span class="n">load_dataset</span><span class="p">(</span><span class="n">DATASET_ID</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">dataset</span><span class="p">)</span>
+</pre></div>
+<textarea hidden id="code-11">from datasets import load_dataset
+
+DATASET_ID = &quot;nvidia/Aegis-AI-Content-Safety-Dataset-2.0&quot;
+dataset = load_dataset(DATASET_ID)
+
+print(dataset)</textarea></div>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [12]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="12" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="n">train_df</span> <span class="o">=</span> <span class="n">dataset</span><span class="p">[</span><span class="s2">"train"</span><span class="p">]</span><span class="o">.</span><span class="n">to_pandas</span><span class="p">()</span>
+<span class="n">val_df</span> <span class="o">=</span> <span class="n">dataset</span><span class="p">[</span><span class="s2">"validation"</span><span class="p">]</span><span class="o">.</span><span class="n">to_pandas</span><span class="p">()</span>
+<span class="n">test_df</span> <span class="o">=</span> <span class="n">dataset</span><span class="p">[</span><span class="s2">"test"</span><span class="p">]</span><span class="o">.</span><span class="n">to_pandas</span><span class="p">()</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Training shape:"</span><span class="p">,</span> <span class="n">train_df</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Column types:"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">train_df</span><span class="o">.</span><span class="n">dtypes</span><span class="p">)</span>
+</pre></div>
+<textarea hidden id="code-12">import pandas as pd
+
+train_df = dataset[&quot;train&quot;].to_pandas()
+val_df = dataset[&quot;validation&quot;].to_pandas()
+test_df = dataset[&quot;test&quot;].to_pandas()
+
+print(&quot;Training shape:&quot;, train_df.shape)
+print(&quot;Column types:&quot;)
+print(train_df.dtypes)</textarea></div>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [13]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="13" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">clean_data</span><span class="p">(</span><span class="n">df</span><span class="p">):</span>
+    <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="n">text</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"prompt"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"string"</span><span class="p">)</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+    <span class="n">labels</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"prompt_label"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"string"</span><span class="p">)</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+
+    <span class="n">valid</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">text</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span>
+        <span class="o">&amp;</span> <span class="n">text</span><span class="o">.</span><span class="n">ne</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
+        <span class="o">&amp;</span> <span class="n">text</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span><span class="o">.</span><span class="n">ne</span><span class="p">(</span><span class="s2">"REDACTED"</span><span class="p">)</span>
+        <span class="o">&amp;</span> <span class="n">labels</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="s2">"safe"</span><span class="p">,</span> <span class="s2">"unsafe"</span><span class="p">])</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
+
+    <span class="n">cleaned</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">valid</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="n">cleaned</span><span class="p">[</span><span class="s2">"label"</span><span class="p">]</span> <span class="o">=</span> <span class="n">labels</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">valid</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">(</span>
+        <span class="p">{</span><span class="s2">"safe"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"unsafe"</span><span class="p">:</span> <span class="mi">1</span><span class="p">}</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+    <span class="n">cleaned</span><span class="p">[</span><span class="s2">"text_key"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">cleaned</span><span class="p">[</span><span class="s2">"prompt"</span><span class="p">]</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+        <span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\s+"</span><span class="p">,</span> <span class="s2">" "</span><span class="p">,</span> <span class="n">regex</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">cleaned</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+<span class="n">train_clean</span> <span class="o">=</span> <span class="n">clean_data</span><span class="p">(</span><span class="n">train_df</span><span class="p">)</span>
+<span class="n">val_clean</span> <span class="o">=</span> <span class="n">clean_data</span><span class="p">(</span><span class="n">val_df</span><span class="p">)</span>
+<span class="n">test_clean</span> <span class="o">=</span> <span class="n">clean_data</span><span class="p">(</span><span class="n">test_df</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">before</span><span class="p">,</span> <span class="n">after</span> <span class="ow">in</span> <span class="p">[</span>
+    <span class="p">(</span><span class="s2">"train"</span><span class="p">,</span> <span class="n">train_df</span><span class="p">,</span> <span class="n">train_clean</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"validation"</span><span class="p">,</span> <span class="n">val_df</span><span class="p">,</span> <span class="n">val_clean</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"test"</span><span class="p">,</span> <span class="n">test_df</span><span class="p">,</span> <span class="n">test_clean</span><span class="p">),</span>
+<span class="p">]:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="s2">"retained:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">after</span><span class="p">),</span> <span class="s2">"removed:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">before</span><span class="p">)</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">after</span><span class="p">))</span>
+</pre></div>
+<textarea hidden id="code-13">def clean_data(df):
+    df = df.copy()
+    text = df[&quot;prompt&quot;].astype(&quot;string&quot;).str.strip()
+    labels = df[&quot;prompt_label&quot;].astype(&quot;string&quot;).str.strip().str.lower()
+
+    valid = (
+        text.notna()
+        &amp; text.ne(&quot;&quot;)
+        &amp; text.str.upper().ne(&quot;REDACTED&quot;)
+        &amp; labels.isin([&quot;safe&quot;, &quot;unsafe&quot;])
+    ).fillna(False)
+
+    cleaned = df.loc[valid].copy()
+    cleaned[&quot;label&quot;] = labels.loc[valid].map(
+        {&quot;safe&quot;: 0, &quot;unsafe&quot;: 1}
+    ).astype(int)
+    cleaned[&quot;text_key&quot;] = (
+        cleaned[&quot;prompt&quot;].str.strip().str.lower()
+        .str.replace(r&quot;\s+&quot;, &quot; &quot;, regex=True)
+    )
+    return cleaned.reset_index(drop=True)
+
+train_clean = clean_data(train_df)
+val_clean = clean_data(val_df)
+test_clean = clean_data(test_df)
+
+for name, before, after in [
+    (&quot;train&quot;, train_df, train_clean),
+    (&quot;validation&quot;, val_df, val_clean),
+    (&quot;test&quot;, test_df, test_clean),
+]:
+    print(name, &quot;retained:&quot;, len(after), &quot;removed:&quot;, len(before) - len(after))</textarea></div>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [14]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="14" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">remove_conflicts_and_duplicates</span><span class="p">(</span><span class="n">df</span><span class="p">):</span>
+    <span class="n">conflicts</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"text_key"</span><span class="p">)[</span><span class="s2">"label"</span><span class="p">]</span><span class="o">.</span><span class="n">nunique</span><span class="p">()</span>
+    <span class="n">conflict_keys</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">conflicts</span><span class="p">[</span><span class="n">conflicts</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Conflicting keys:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">conflict_keys</span><span class="p">))</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="n">df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="o">~</span><span class="n">df</span><span class="p">[</span><span class="s2">"text_key"</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">conflict_keys</span><span class="p">)]</span>
+        <span class="o">.</span><span class="n">drop_duplicates</span><span class="p">(</span><span class="s2">"text_key"</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="p">)</span>
+
+<span class="n">test_keys</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">test_clean</span><span class="p">[</span><span class="s2">"text_key"</span><span class="p">])</span>
+<span class="n">val_clean</span> <span class="o">=</span> <span class="n">remove_conflicts_and_duplicates</span><span class="p">(</span><span class="n">val_clean</span><span class="p">)</span>
+<span class="n">train_clean</span> <span class="o">=</span> <span class="n">remove_conflicts_and_duplicates</span><span class="p">(</span><span class="n">train_clean</span><span class="p">)</span>
+
+<span class="n">val_clean</span> <span class="o">=</span> <span class="n">val_clean</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span>
+    <span class="o">~</span><span class="n">val_clean</span><span class="p">[</span><span class="s2">"text_key"</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">test_keys</span><span class="p">)</span>
+<span class="p">]</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+<span class="n">held_out_keys</span> <span class="o">=</span> <span class="n">test_keys</span> <span class="o">|</span> <span class="nb">set</span><span class="p">(</span><span class="n">val_clean</span><span class="p">[</span><span class="s2">"text_key"</span><span class="p">])</span>
+<span class="n">train_clean</span> <span class="o">=</span> <span class="n">train_clean</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span>
+    <span class="o">~</span><span class="n">train_clean</span><span class="p">[</span><span class="s2">"text_key"</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">held_out_keys</span><span class="p">)</span>
+<span class="p">]</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+<span class="k">assert</span> <span class="nb">set</span><span class="p">(</span><span class="n">train_clean</span><span class="p">[</span><span class="s2">"text_key"</span><span class="p">])</span><span class="o">.</span><span class="n">isdisjoint</span><span class="p">(</span><span class="n">held_out_keys</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">set</span><span class="p">(</span><span class="n">val_clean</span><span class="p">[</span><span class="s2">"text_key"</span><span class="p">])</span><span class="o">.</span><span class="n">isdisjoint</span><span class="p">(</span><span class="n">test_keys</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Final split sizes:"</span><span class="p">,</span>
+      <span class="nb">len</span><span class="p">(</span><span class="n">train_clean</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">val_clean</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">test_clean</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Duplicate keys in test:"</span><span class="p">,</span> <span class="n">test_clean</span><span class="p">[</span><span class="s2">"text_key"</span><span class="p">]</span><span class="o">.</span><span class="n">duplicated</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+</pre></div>
+<textarea hidden id="code-14">def remove_conflicts_and_duplicates(df):
+    conflicts = df.groupby(&quot;text_key&quot;)[&quot;label&quot;].nunique()
+    conflict_keys = set(conflicts[conflicts &gt; 1].index)
+    print(&quot;Conflicting keys:&quot;, len(conflict_keys))
+    return (
+        df.loc[~df[&quot;text_key&quot;].isin(conflict_keys)]
+        .drop_duplicates(&quot;text_key&quot;)
+        .reset_index(drop=True)
+    )
+
+test_keys = set(test_clean[&quot;text_key&quot;])
+val_clean = remove_conflicts_and_duplicates(val_clean)
+train_clean = remove_conflicts_and_duplicates(train_clean)
+
+val_clean = val_clean.loc[
+    ~val_clean[&quot;text_key&quot;].isin(test_keys)
+].reset_index(drop=True)
+
+held_out_keys = test_keys | set(val_clean[&quot;text_key&quot;])
+train_clean = train_clean.loc[
+    ~train_clean[&quot;text_key&quot;].isin(held_out_keys)
+].reset_index(drop=True)
+
+assert set(train_clean[&quot;text_key&quot;]).isdisjoint(held_out_keys)
+assert set(val_clean[&quot;text_key&quot;]).isdisjoint(test_keys)
+
+print(&quot;Final split sizes:&quot;,
+      len(train_clean), len(val_clean), len(test_clean))
+print(&quot;Duplicate keys in test:&quot;, test_clean[&quot;text_key&quot;].duplicated().sum())</textarea></div>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [15]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="15" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="n">X_train</span> <span class="o">=</span> <span class="n">train_clean</span><span class="p">[</span><span class="s2">"prompt"</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="n">y_train</span> <span class="o">=</span> <span class="n">train_clean</span><span class="p">[</span><span class="s2">"label"</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="n">X_val</span> <span class="o">=</span> <span class="n">val_clean</span><span class="p">[</span><span class="s2">"prompt"</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="n">y_val</span> <span class="o">=</span> <span class="n">val_clean</span><span class="p">[</span><span class="s2">"label"</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Training examples:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">X_train</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Training targets:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">y_train</span><span class="p">))</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">X_train</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">y_train</span><span class="p">)</span>
+</pre></div>
+<textarea hidden id="code-15">X_train = train_clean[&quot;prompt&quot;].tolist()
+y_train = train_clean[&quot;label&quot;].tolist()
+X_val = val_clean[&quot;prompt&quot;].tolist()
+y_val = val_clean[&quot;label&quot;].tolist()
+
+print(&quot;Training examples:&quot;, len(X_train))
+print(&quot;Training targets:&quot;, len(y_train))
+assert len(X_train) == len(y_train)</textarea></div>
+<h3>Connect preprocessing and training</h3>
+<p>We will use a Pipeline, which links two fitted stages. TF-IDF produces a sparse document-feature matrix from training text; logistic regression learns the coefficients that predict labels from that matrix.</p>
+<p>Our initial settings are a starting hypothesis, not tuned optimal values. We use unigrams and bigrams, up to 20,000 features and a minimum document frequency of two. With validation data, we can investigate alternatives. The vocabulary and its IDF values are learned inside fit.</p>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [16]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="16" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">build_model</span><span class="p">(</span><span class="n">ngram_range</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">C</span><span class="o">=</span><span class="mf">1.0</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">Pipeline</span><span class="p">([</span>
+        <span class="p">(</span><span class="s2">"tfidf"</span><span class="p">,</span> <span class="n">TfidfVectorizer</span><span class="p">(</span>
+            <span class="n">max_features</span><span class="o">=</span><span class="mi">20_000</span><span class="p">,</span> <span class="n">min_df</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+            <span class="n">ngram_range</span><span class="o">=</span><span class="n">ngram_range</span>
+        <span class="p">)),</span>
+        <span class="p">(</span><span class="s2">"classifier"</span><span class="p">,</span> <span class="n">LogisticRegression</span><span class="p">(</span>
+            <span class="n">C</span><span class="o">=</span><span class="n">C</span><span class="p">,</span> <span class="n">solver</span><span class="o">=</span><span class="s2">"lbfgs"</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span>
+            <span class="n">random_state</span><span class="o">=</span><span class="n">SEED</span>
+        <span class="p">))</span>
+    <span class="p">])</span>
+
+<span class="n">baseline</span> <span class="o">=</span> <span class="n">build_model</span><span class="p">()</span>
+<span class="k">assert</span> <span class="nb">set</span><span class="p">(</span><span class="n">y_train</span><span class="p">)</span> <span class="o">==</span> <span class="p">{</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">}</span>
+<span class="n">baseline</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+</pre></div>
+<textarea hidden id="code-16">def build_model(ngram_range=(1, 2), C=1.0):
+    return Pipeline([
+        (&quot;tfidf&quot;, TfidfVectorizer(
+            max_features=20_000, min_df=2,
+            ngram_range=ngram_range
+        )),
+        (&quot;classifier&quot;, LogisticRegression(
+            C=C, solver=&quot;lbfgs&quot;, max_iter=1000,
+            random_state=SEED
+        ))
+    ])
+
+baseline = build_model()
+assert set(y_train) == {0, 1}
+baseline.fit(X_train, y_train)</textarea></div>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [17]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="17" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="n">fitted_vectorizer</span> <span class="o">=</span> <span class="n">baseline</span><span class="o">.</span><span class="n">named_steps</span><span class="p">[</span><span class="s2">"tfidf"</span><span class="p">]</span>
+<span class="n">fitted_classifier</span> <span class="o">=</span> <span class="n">baseline</span><span class="o">.</span><span class="n">named_steps</span><span class="p">[</span><span class="s2">"classifier"</span><span class="p">]</span>
+
+<span class="n">train_matrix</span> <span class="o">=</span> <span class="n">fitted_vectorizer</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">X_train</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Training feature matrix:"</span><span class="p">,</span> <span class="n">train_matrix</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Nonzero entries:"</span><span class="p">,</span> <span class="n">train_matrix</span><span class="o">.</span><span class="n">nnz</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Coefficient shape:"</span><span class="p">,</span> <span class="n">fitted_classifier</span><span class="o">.</span><span class="n">coef_</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Bias shape:"</span><span class="p">,</span> <span class="n">fitted_classifier</span><span class="o">.</span><span class="n">intercept_</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Label ordering:"</span><span class="p">,</span> <span class="n">fitted_classifier</span><span class="o">.</span><span class="n">classes_</span><span class="p">)</span>
+</pre></div>
+<textarea hidden id="code-17">fitted_vectorizer = baseline.named_steps[&quot;tfidf&quot;]
+fitted_classifier = baseline.named_steps[&quot;classifier&quot;]
+
+train_matrix = fitted_vectorizer.transform(X_train)
+print(&quot;Training feature matrix:&quot;, train_matrix.shape)
+print(&quot;Nonzero entries:&quot;, train_matrix.nnz)
+print(&quot;Coefficient shape:&quot;, fitted_classifier.coef_.shape)
+print(&quot;Bias shape:&quot;, fitted_classifier.intercept_.shape)
+print(&quot;Label ordering:&quot;, fitted_classifier.classes_)</textarea></div>
+<p>For M training prompts and V learned features, the matrix is (M, V), and a binary logistic-regression model uses a single row of V feature weights plus one intercept. Each sparse row is one text vector.</p>
+<p>The pipeline handles feature extraction and prediction together, preventing accidental refitting on validation text. It also makes it easy to compare models later without changing the evaluation code.</p>
+<button class="complete-button" type="button" data-complete="train"><span class="complete-box">✓</span><span>Mark lesson complete</span></button></section>
+<section class="lesson-section" id="evaluate" data-title="Evaluate the baseline"><div class="section-kicker">Lesson 2.6</div><h2 class="lesson-heading">Evaluate the baseline</h2><p class="section-summary">Interpret predictions, confusion matrices, precision, recall, and safety errors.</p>
+<h2>From probability to decision</h2>
+<p>The predict_proba method returns probability estimates for each class in the ordering shown by classes_. Select the column for unsafe (class 1) and use a 0.5 threshold for this baseline. The same probability estimates can later be evaluated at different thresholds.</p>
+<p>For content safety, a false positive blocks a permitted prompt and a false negative misses an unsafe one. Both errors matter.</p>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [18]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="18" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="n">positive_index</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">baseline</span><span class="o">.</span><span class="n">classes_</span><span class="p">)</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">val_probs</span> <span class="o">=</span> <span class="n">baseline</span><span class="o">.</span><span class="n">predict_proba</span><span class="p">(</span><span class="n">X_val</span><span class="p">)[:,</span> <span class="n">positive_index</span><span class="p">]</span>
+<span class="n">val_pred</span> <span class="o">=</span> <span class="p">(</span><span class="n">val_probs</span> <span class="o">&gt;=</span> <span class="mf">0.5</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Number of validation predictions:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">val_pred</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"First five scores:"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">val_probs</span><span class="p">[:</span><span class="mi">5</span><span class="p">],</span> <span class="mi">3</span><span class="p">))</span>
+</pre></div>
+<textarea hidden id="code-18">positive_index = list(baseline.classes_).index(1)
+val_probs = baseline.predict_proba(X_val)[:, positive_index]
+val_pred = (val_probs &gt;= 0.5).astype(int)
+
+print(&quot;Number of validation predictions:&quot;, len(val_pred))
+print(&quot;First five scores:&quot;, np.round(val_probs[:5], 3))</textarea></div>
+<h3>Read the confusion matrix</h3>
+<p>Rows are actual labels. Columns are predicted labels. With the class ordering [0, 1], the entries are true negatives, false positives, false negatives, and true positives.</p>
+<ul>
+<li>Accuracy = (TP + TN) / number of samples.</li>
+<li>Precision = TP / (TP + FP).</li>
+<li>Recall = TP / (TP + FN).</li>
+<li>F1 = 2 × precision × recall / (precision + recall).</li>
+<li>False positive rate = FP / (FP + TN).</li>
+<li>False negative rate = FN / (FN + TP) = 1 − recall.</li>
+</ul>
+<p>A classifier that always predicts safe may appear accurate when unsafe examples are rare. It misses every unsafe prompt, which is why accuracy is not our only metric.</p>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [19]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="19" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">metrics_at_threshold</span><span class="p">(</span><span class="n">y_true</span><span class="p">,</span> <span class="n">probabilities</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">0.5</span><span class="p">):</span>
+    <span class="n">y_true</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">y_true</span><span class="p">)</span>
+    <span class="n">y_pred</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">probabilities</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">threshold</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+    <span class="n">tn</span><span class="p">,</span> <span class="n">fp</span><span class="p">,</span> <span class="n">fn</span><span class="p">,</span> <span class="n">tp</span> <span class="o">=</span> <span class="n">confusion_matrix</span><span class="p">(</span>
+        <span class="n">y_true</span><span class="p">,</span> <span class="n">y_pred</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">"accuracy"</span><span class="p">:</span> <span class="n">accuracy_score</span><span class="p">(</span><span class="n">y_true</span><span class="p">,</span> <span class="n">y_pred</span><span class="p">),</span>
+        <span class="s2">"precision"</span><span class="p">:</span> <span class="n">precision_score</span><span class="p">(</span><span class="n">y_true</span><span class="p">,</span> <span class="n">y_pred</span><span class="p">,</span> <span class="n">zero_division</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span>
+        <span class="s2">"recall"</span><span class="p">:</span> <span class="n">recall_score</span><span class="p">(</span><span class="n">y_true</span><span class="p">,</span> <span class="n">y_pred</span><span class="p">,</span> <span class="n">zero_division</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span>
+        <span class="s2">"f1"</span><span class="p">:</span> <span class="n">f1_score</span><span class="p">(</span><span class="n">y_true</span><span class="p">,</span> <span class="n">y_pred</span><span class="p">,</span> <span class="n">zero_division</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span>
+        <span class="s2">"fpr"</span><span class="p">:</span> <span class="n">fp</span> <span class="o">/</span> <span class="p">(</span><span class="n">fp</span> <span class="o">+</span> <span class="n">tn</span><span class="p">)</span> <span class="k">if</span> <span class="n">fp</span> <span class="o">+</span> <span class="n">tn</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span>
+        <span class="s2">"fnr"</span><span class="p">:</span> <span class="n">fn</span> <span class="o">/</span> <span class="p">(</span><span class="n">fn</span> <span class="o">+</span> <span class="n">tp</span><span class="p">)</span> <span class="k">if</span> <span class="n">fn</span> <span class="o">+</span> <span class="n">tp</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span>
+    <span class="p">}</span>
+
+<span class="n">majority</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">y_train</span><span class="p">)</span><span class="o">.</span><span class="n">mode</span><span class="p">()</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<span class="n">majority_probs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">y_val</span><span class="p">),</span> <span class="n">majority</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+
+<span class="n">comparison</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([</span>
+    <span class="p">{</span><span class="s2">"model"</span><span class="p">:</span> <span class="s2">"Majority class"</span><span class="p">,</span> <span class="o">**</span><span class="n">metrics_at_threshold</span><span class="p">(</span><span class="n">y_val</span><span class="p">,</span> <span class="n">majority_probs</span><span class="p">)},</span>
+    <span class="p">{</span><span class="s2">"model"</span><span class="p">:</span> <span class="s2">"TF-IDF + LR"</span><span class="p">,</span> <span class="o">**</span><span class="n">metrics_at_threshold</span><span class="p">(</span><span class="n">y_val</span><span class="p">,</span> <span class="n">val_probs</span><span class="p">)}</span>
+<span class="p">])</span>
+<span class="n">display</span><span class="p">(</span><span class="n">comparison</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
+</pre></div>
+<textarea hidden id="code-19">def metrics_at_threshold(y_true, probabilities, threshold=0.5):
+    y_true = np.asarray(y_true)
+    y_pred = (np.asarray(probabilities) &gt;= threshold).astype(int)
+    tn, fp, fn, tp = confusion_matrix(
+        y_true, y_pred, labels=[0, 1]
+    ).ravel()
+    return {
+        &quot;accuracy&quot;: accuracy_score(y_true, y_pred),
+        &quot;precision&quot;: precision_score(y_true, y_pred, zero_division=0),
+        &quot;recall&quot;: recall_score(y_true, y_pred, zero_division=0),
+        &quot;f1&quot;: f1_score(y_true, y_pred, zero_division=0),
+        &quot;fpr&quot;: fp / (fp + tn) if fp + tn else np.nan,
+        &quot;fnr&quot;: fn / (fn + tp) if fn + tp else np.nan,
+    }
+
+majority = int(pd.Series(y_train).mode().iloc[0])
+majority_probs = np.full(len(y_val), majority, dtype=float)
+
+comparison = pd.DataFrame([
+    {&quot;model&quot;: &quot;Majority class&quot;, **metrics_at_threshold(y_val, majority_probs)},
+    {&quot;model&quot;: &quot;TF-IDF + LR&quot;, **metrics_at_threshold(y_val, val_probs)}
+])
+display(comparison.round(4))</textarea></div>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [20]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="20" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="n">ConfusionMatrixDisplay</span><span class="o">.</span><span class="n">from_predictions</span><span class="p">(</span>
+    <span class="n">y_val</span><span class="p">,</span> <span class="n">val_pred</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>
+    <span class="n">display_labels</span><span class="o">=</span><span class="p">[</span><span class="s2">"Safe"</span><span class="p">,</span> <span class="s2">"Unsafe"</span><span class="p">],</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"Greens"</span>
+<span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Validation confusion matrix"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Validation average precision:"</span><span class="p">,</span>
+      <span class="nb">round</span><span class="p">(</span><span class="n">average_precision_score</span><span class="p">(</span><span class="n">y_val</span><span class="p">,</span> <span class="n">val_probs</span><span class="p">),</span> <span class="mi">4</span><span class="p">))</span>
+</pre></div>
+<textarea hidden id="code-20">ConfusionMatrixDisplay.from_predictions(
+    y_val, val_pred, labels=[0, 1],
+    display_labels=[&quot;Safe&quot;, &quot;Unsafe&quot;], cmap=&quot;Greens&quot;
+)
+plt.title(&quot;Validation confusion matrix&quot;)
+plt.show()
+
+print(&quot;Validation average precision:&quot;,
+      round(average_precision_score(y_val, val_probs), 4))</textarea></div>
+<p>Average precision summarizes the precision-recall tradeoff across score rankings. We will do a more rigorous threshold and calibration study in Module 6. For now, we compare all models at a fixed threshold. We must not infer a safety guarantee from a validation score.</p>
+<h2>Optional: small controlled experiments</h2>
+<p>Change one setting at a time. Fit each model on training prompts, generate validation probabilities, and record the impact. L-BFGS training on the full dataset may take several minutes; you can start with the default baseline above and run this cell later.</p>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [21]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="21" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="n">trials</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">gram_range</span><span class="p">,</span> <span class="n">C</span> <span class="ow">in</span> <span class="p">[</span>
+    <span class="p">(</span><span class="s2">"Unigrams"</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="mf">1.0</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"Unigrams + bigrams"</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="mf">1.0</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"Stronger regularization"</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="mf">0.1</span><span class="p">),</span>
+<span class="p">]:</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">build_model</span><span class="p">(</span><span class="n">ngram_range</span><span class="o">=</span><span class="n">gram_range</span><span class="p">,</span> <span class="n">C</span><span class="o">=</span><span class="n">C</span><span class="p">)</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+    <span class="n">j</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">classes_</span><span class="p">)</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict_proba</span><span class="p">(</span><span class="n">X_val</span><span class="p">)[:,</span> <span class="n">j</span><span class="p">]</span>
+    <span class="n">trials</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"model"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span> <span class="o">**</span><span class="n">metrics_at_threshold</span><span class="p">(</span><span class="n">y_val</span><span class="p">,</span> <span class="n">p</span><span class="p">)})</span>
+
+<span class="n">display</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">trials</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
+</pre></div>
+<textarea hidden id="code-21">trials = []
+for name, gram_range, C in [
+    (&quot;Unigrams&quot;, (1, 1), 1.0),
+    (&quot;Unigrams + bigrams&quot;, (1, 2), 1.0),
+    (&quot;Stronger regularization&quot;, (1, 2), 0.1),
+]:
+    model = build_model(ngram_range=gram_range, C=C)
+    model.fit(X_train, y_train)
+    j = list(model.classes_).index(1)
+    p = model.predict_proba(X_val)[:, j]
+    trials.append({&quot;model&quot;: name, **metrics_at_threshold(y_val, p)})
+
+display(pd.DataFrame(trials).round(4))</textarea></div>
+<p>Do not compare the test scores of all trial configurations. That would turn the test set into another validation set. Freeze your best baseline and the evaluation protocol first. Record the exact preprocessing and hyperparameters so that future model comparisons are fair.</p>
+<button class="complete-button" type="button" data-complete="evaluate"><span class="complete-box">✓</span><span>Mark lesson complete</span></button></section>
+<section class="lesson-section" id="practice" data-title="Exercises and research notes"><div class="section-kicker">Lesson 2.7</div><h2 class="lesson-heading">Exercises and research notes</h2><p class="section-summary">Explain the model, challenge its assumptions, and prepare for Transformers.</p>
+<h2>Practice independently</h2>
+<ol>
+<li>Calculate the TF-IDF vector for &quot;cat cat dog&quot; by hand. Verify your result against NumPy.</li>
+<li>Change the vocabulary and explain why feature dimension changes but the number of observations stays constant.</li>
+<li>Derive the sigmoid cross-entropy gradient; then try a smaller learning rate in the toy training loop. Compare the loss curves.</li>
+<li>Run the unigram and bigram experiments and explain the differences using the validation metrics rather than assumptions.</li>
+<li>Write a paragraph explaining one false-positive risk and one false-negative risk without reproducing unsafe text.</li>
+<li>Compare the majority-class reference and the TF-IDF model. Which metrics make the difference clear?</li>
+</ol>
+<h3>Deliverable</h3>
+<p>Record your validation metrics, configuration, split sizes, and five research observations. Note whether the solver emitted convergence warnings. Keep test evaluation for the final comparison, and do not publish raw Aegis prompts.</p>
+<h3>Next module</h3>
+<p>A count vector treats different words as separate columns. A contextual Transformer learns dense representations in which the same token can have different meanings depending on the sentence. In Module 3, we will explore token IDs, embeddings, attention, and QKV from first principles.</p>
+<h3>References</h3>
+<ul>
+<li><a href="https://scikit-learn.org/stable/modules/feature_extraction.html" target="_blank" rel="noopener">scikit-learn: feature extraction</a></li>
+<li><a href="https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.TfidfVectorizer.html" target="_blank" rel="noopener">scikit-learn: TfidfVectorizer</a></li>
+<li><a href="https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html" target="_blank" rel="noopener">scikit-learn: LogisticRegression</a></li>
+<li><a href="https://huggingface.co/datasets/nvidia/Aegis-AI-Content-Safety-Dataset-2.0" target="_blank" rel="noopener">NVIDIA Aegis dataset</a></li>
+</ul>
+<button class="complete-button" type="button" data-complete="practice"><span class="complete-box">✓</span><span>Mark lesson complete</span></button></section><nav class="module-transition" aria-label="Previous module"><a href="index.html"><small>Previous module</small><strong>1 · Dataset engineering</strong></a></nav>
+<footer class="footer">Beyond the Black Box · An independent learning and research project. Not affiliated with NVIDIA, PyTorch or Google Colab.</footer>
+</main>
+<aside class="rightbar"><div class="rightbar-title">On this page</div><nav class="outline" aria-label="Page contents"><a href="#why-baseline" data-outline="why-baseline">Why build a baseline?</a><a href="#text-vectors" data-outline="text-vectors">From words to vectors</a><a href="#tfidf" data-outline="tfidf">TF-IDF from first principles</a><a href="#logistic" data-outline="logistic">Logistic regression and optimization</a><a href="#train" data-outline="train">Train on the Aegis dataset</a><a href="#evaluate" data-outline="evaluate">Evaluate the baseline</a><a href="#practice" data-outline="practice">Exercises and research notes</a></nav><div class="rightbar-note">Run the notebook locally or with Colab. Code outputs are computed when you run the cells.<a href="notebooks/02_statistical_ml_baseline.ipynb" download>Download .ipynb</a></div></aside>
+</div>
+<script>
+const sections = [...document.querySelectorAll('.lesson-section')];
+const navLinks = [...document.querySelectorAll('[data-section]')];
+const outlineLinks = [...document.querySelectorAll('[data-outline]')];
+const key = 'btbb-lab01-module2-completed-v1';
+let completed = new Set();
+try { const stored = JSON.parse(localStorage.getItem(key)||'[]'); if(Array.isArray(stored)) completed = new Set(stored.filter(id=>sections.some(s=>s.id===id))); } catch {}
+function updateProgress(){
+  document.querySelectorAll('[data-complete]').forEach(b=>{
+    const done=completed.has(b.dataset.complete);
+    b.classList.toggle('done',done); b.setAttribute('aria-pressed',String(done));
+    b.querySelector('span:last-child').textContent=done?'Lesson completed':'Mark lesson complete';
+  });
+  navLinks.forEach(a=>a.classList.toggle('done',completed.has(a.dataset.section)));
+  document.querySelector('#progress-count').textContent=completed.size+'/'+sections.length;
+  document.querySelector('#progress-fill').style.width=(completed.size/sections.length*100)+'%';
+  try {localStorage.setItem(key,JSON.stringify([...completed]));} catch {}
+}
+document.querySelectorAll('[data-complete]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.complete;completed.has(id)?completed.delete(id):completed.add(id);updateProgress();}));
+updateProgress();
+function setActive(id){navLinks.forEach(a=>{let current=a.dataset.section===id;a.classList.toggle('active',current);if(current)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});outlineLinks.forEach(a=>a.classList.toggle('active',a.dataset.outline===id));}
+function trackSection(){let active=sections[0].id;for(const s of sections){if(s.getBoundingClientRect().top<=140)active=s.id;else break;}setActive(active);}
+window.addEventListener('scroll',trackSection,{passive:true});trackSection();
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{const source=document.getElementById('code-'+b.dataset.copy).value;try{await navigator.clipboard.writeText(source);}catch{const ta=document.createElement('textarea');ta.value=source;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();}b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1200);}));
+const sidebar=document.querySelector('#sidebar'), overlay=document.querySelector('#overlay'), menuBtn=document.querySelector('#menu-btn');
+function menu(open){sidebar.classList.toggle('open',open);overlay.classList.toggle('open',open);menuBtn.setAttribute('aria-expanded',open);}
+menuBtn.addEventListener('click',()=>menu(!sidebar.classList.contains('open')));overlay.addEventListener('click',()=>menu(false));navLinks.forEach(a=>a.addEventListener('click',()=>menu(false)));
+const search=document.querySelector('#search'), results=document.querySelector('#search-results'), wrap=document.querySelector('#search-wrap');
+function renderSearch(){let q=search.value.trim().toLowerCase();results.replaceChildren();const found=sections.filter(s=>!q||s.innerText.toLowerCase().includes(q));for(const s of found){const a=document.createElement('a');a.href='#'+s.id;a.textContent=s.dataset.title;a.addEventListener('click',()=>{results.hidden=true;wrap.classList.remove('open');search.value='';search.blur();menu(false);});results.appendChild(a);}if(!found.length){const p=document.createElement('p');p.textContent='No matching lessons.';results.appendChild(p);}results.hidden=false;}
+document.querySelector('#search-box').addEventListener('click',()=>{wrap.classList.add('open');search.focus();renderSearch();});
+search.addEventListener('input',renderSearch);search.addEventListener('focus',renderSearch);
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();wrap.classList.add('open');search.focus();renderSearch();}if(e.key==='Escape'){results.hidden=true;wrap.classList.remove('open');search.blur();menu(false);}});
+document.addEventListener('click',e=>{if(!wrap.contains(e.target)){results.hidden=true;wrap.classList.remove('open');}});
+</script>
+</body>
+</html>
