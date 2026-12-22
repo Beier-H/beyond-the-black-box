@@ -1,0 +1,882 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="An open, hands-on machine learning lab. Explore tokenization, embeddings, attention and pretrained Transformer representations with runnable Python notebooks.">
+<title>Inside the Transformer | Beyond the Black Box</title>
+<style>
+:root{--bg:#fbfcfc;--paper:#fff;--ink:#172c2c;--muted:#657575;--line:#e1e8e6;--accent:#236d5f;--accent-dark:#164c42;--tint:#edf6f2;--code:#f6f8f7;--header:66px;--sidebar:270px;--right:214px}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:calc(var(--header) + 25px)}body{margin:0;color:var(--ink);background:var(--paper);font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:16px;line-height:1.65}button,input{font:inherit}button,a{-webkit-tap-highlight-color:transparent}a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #83bcab;outline-offset:3px}button:disabled{cursor:default;opacity:.65}.site-header{height:var(--header);position:sticky;top:0;display:flex;align-items:center;gap:26px;padding:0 28px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.98);z-index:30}.brand{display:flex;align-items:center;gap:11px;color:var(--ink);font-weight:750;letter-spacing:-.035em;white-space:nowrap;font-size:19px}.brand:hover{text-decoration:none}.brand-mark{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:#1f6859;position:relative;overflow:hidden}.brand-mark::before{content:"";width:15px;height:15px;border:1.5px solid #fff;transform:rotate(-30deg);border-radius:3px}.brand-mark::after{content:"";position:absolute;width:9px;height:9px;background:#e4b55c;border-radius:2px;transform:rotate(-30deg);left:15px;top:6px}.top-middle{display:flex;align-items:center;gap:18px;font-size:14px;font-weight:600;color:var(--muted)}.top-middle a{color:var(--muted)}.top-middle a.active{color:var(--accent-dark);position:relative}.top-middle a.active::after{position:absolute;content:"";height:2px;left:0;right:0;bottom:-22px;background:var(--accent)}.search-wrap{margin-left:auto;position:relative;width:min(290px,30vw)}.search-box{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:#f8faf9}.search-icon{display:inline-block;border:1.7px solid var(--muted);width:13px;height:13px;border-radius:50%;position:relative;flex:none;margin-right:2px}.search-icon:after{content:"";position:absolute;width:6px;height:1.7px;background:var(--muted);bottom:-3px;right:-4px;transform:rotate(45deg)}.search-box input{border:0;outline:none;background:transparent;min-width:0;width:100%;font-size:14px}.search-box input:focus{outline:none}.key{font-size:11px;border:1px solid #d7e1de;border-radius:4px;padding:0 5px;color:var(--muted);white-space:nowrap}.search-results{position:absolute;top:46px;right:0;left:0;border-radius:8px;border:1px solid var(--line);box-shadow:0 10px 30px #142e2c16;background:white;padding:5px;max-height:350px;overflow:auto}.search-results[hidden]{display:none}.search-results a{display:block;font-size:14px;padding:10px;border-radius:4px}.search-results a:hover{background:var(--tint);text-decoration:none}.search-results p{margin:8px;font-size:14px;color:var(--muted)}.menu-button{display:none;border:1px solid var(--line);background:white;border-radius:6px;padding:6px 10px;font-size:20px;line-height:1.2}
+.layout{display:grid;grid-template-columns:var(--sidebar) minmax(0,1fr) var(--right);max-width:1580px;margin:0 auto}.sidebar{height:calc(100vh - var(--header));position:sticky;top:var(--header);border-right:1px solid var(--line);padding:26px 18px;overflow:auto;background:#fbfcfc}.sidebar-label{color:var(--muted);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;margin:0 8px 8px}.lab-title{font-size:17px;line-height:1.4;font-weight:750;letter-spacing:-.02em;padding:0 8px 20px}.sidebar-module{margin:8px 8px 9px;font-size:14px;font-weight:750;line-height:1.4;color:var(--accent-dark)}.lesson-link{display:flex;gap:8px;color:#455a58;border-radius:5px;padding:9px 8px 9px 10px;font-size:14px;line-height:1.45;border-left:3px solid transparent;margin:2px 0;align-items:flex-start}.lesson-link:hover{background:#f0f5f2;text-decoration:none}.lesson-link.active{color:var(--accent-dark);background:#e8f3ee;font-weight:650;border-left-color:var(--accent)}.lesson-number{color:#6c817b;font-size:12px;min-width:22px;padding-top:1px}.check-mark{margin-left:auto;color:var(--accent);font-size:13px}.lesson-link.done .check-mark:after{content:"✓"}.upcoming{margin-top:23px;padding-top:17px;border-top:1px solid var(--line)}.future{font-size:14px;color:#72807f;line-height:1.35;padding:8px 8px}.future small{display:block;color:#9aabaa;font-size:12px;margin-top:4px}.sidebar-foot{border-top:1px solid var(--line);padding:16px 8px 0;margin-top:20px}.progress-title{display:flex;justify-content:space-between;gap:6px;font-size:13px;font-weight:650}.progress-track{height:5px;background:#e4ece8;border-radius:6px;overflow:hidden;margin:8px 0}.progress-fill{background:#408775;height:100%;width:0;transition:width .2s}.progress-caption{font-size:12px;color:var(--muted)}
+main{min-width:0;padding:37px clamp(26px,4vw,62px) 80px;max-width:950px;width:100%;justify-self:center}.breadcrumb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--muted);margin-bottom:23px}.breadcrumb a{color:var(--muted)}.breadcrumb .slash{color:#b1bfba}.eyebrow{font-size:12px;color:var(--accent);font-weight:750;text-transform:uppercase;letter-spacing:.1em;margin-bottom:9px}h1{font-size:clamp(33px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;margin:0 0 15px;font-weight:760;color:#142e2b}.lead{font-size:18px;line-height:1.6;color:#536866;margin:0 0 20px;max-width:650px}.meta{display:flex;flex-wrap:wrap;gap:9px 18px;font-size:13px;color:#526963;font-weight:550;margin-bottom:22px}.meta span{display:flex;gap:7px;align-items:center}.meta span:before{content:"";width:6px;height:6px;border-radius:50%;background:#71a795}.action-strip{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:0 0 11px}.action{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:700;padding:9px 13px;border-radius:7px;line-height:1.4;border:1px solid #cfdfd8;color:var(--accent-dark);background:white;min-height:40px}.action:hover{background:#f0f6f3;text-decoration:none}.primary{color:white;background:#236d5f;border-color:#236d5f}.primary:hover{background:#194f44}.colab-symbol{font-weight:800;color:#f4b941;font-size:18px;line-height:1}.download-symbol{font-weight:800;font-size:17px;line-height:1}.action-hint{font-size:13px;margin:0 0 26px;color:var(--muted);max-width:650px}.callout{background:#f0f7f3;border:1px solid #d9e9e1;border-left:3px solid #4a937d;padding:15px 19px;margin:24px 0;border-radius:6px}.callout strong{font-size:14px;display:block;color:var(--accent-dark);margin:0 0 3px}.callout p{font-size:15px;margin:0 0 4px}.callout ul{font-size:14px;margin:8px 0 0;padding-left:21px}.flow{display:grid;grid-template-columns:1fr 26px 1fr 26px 1fr;align-items:center;margin:26px 0 7px;gap:3px}.flow-node{padding:14px 10px;border:1px solid var(--line);background:#fafcfa;border-radius:7px;min-height:80px;display:flex;flex-direction:column;justify-content:center;text-align:center;line-height:1.4}.flow-node b{font-size:14px}.flow-node span{font-size:12px;color:var(--muted);margin-top:5px}.flow-node.active{border-color:#9bc5b5;background:#eaf4ee}.flow-arrow{text-align:center;color:#77958a;font-weight:700;font-size:18px}.figure-caption{font-size:12px;color:var(--muted);margin:0 0 27px}
+.lesson-section{scroll-margin-top:calc(var(--header) + 18px);border-top:1px solid var(--line);padding-top:31px;margin-top:32px}.section-kicker{font-size:12px;font-weight:720;color:var(--accent);text-transform:uppercase;letter-spacing:.075em;margin-bottom:4px}.lesson-heading{font-size:28px;line-height:1.28;font-weight:750;letter-spacing:-.032em;margin:0 0 8px}.section-summary{font-size:16px;margin:0 0 25px;color:#5c716c}.lesson-section h2:not(.lesson-heading){font-size:22px;letter-spacing:-.025em;margin:24px 0 9px;line-height:1.4}.lesson-section h3{font-size:17px;margin:22px 0 6px;letter-spacing:-.015em}.lesson-section p{margin:10px 0 14px;line-height:1.75}.lesson-section ul,.lesson-section ol{padding-left:23px;margin:12px 0 18px}.lesson-section li{padding-left:3px;margin:6px 0}.lesson-section strong{font-weight:720}.notebook-cell{border:1px solid #dfe7e2;border-radius:8px;overflow:hidden;margin:16px 0 22px}.cell-toolbar{display:flex;align-items:center;justify-content:space-between;background:#f0f4f2;border-bottom:1px solid #dfe7e2;padding:6px 12px}.cell-n{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#416d60;margin-right:8px}.cell-lang{font-size:12px;color:var(--muted)}.copy-button{font-size:12px;font-weight:600;border:1px solid #d6e1db;border-radius:5px;padding:3px 9px;color:#38675a;background:#fff}.copy-button:hover{background:var(--tint)}.highlight{overflow-x:auto;background:var(--code)!important}.highlight pre{font:13px/1.7 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;margin:0;padding:15px 18px;tab-size:4}.complete-button{display:inline-flex;align-items:center;gap:9px;margin:12px 0 3px;border:1px solid #bdcec6;border-radius:6px;padding:8px 12px;background:white;color:var(--accent-dark);font-weight:600;font-size:14px}.complete-button:hover{background:var(--tint)}.complete-box{display:grid;place-items:center;color:transparent;border:1px solid #aac5b8;border-radius:4px;width:18px;height:18px;font-size:12px}.complete-button.done{background:#edf6f0;border-color:#a6c9b9}.complete-button.done .complete-box{color:white;background:var(--accent);border-color:var(--accent)}.footer{border-top:1px solid var(--line);margin-top:43px;padding:23px 0 0;font-size:13px;color:var(--muted)}
+.rightbar{position:sticky;top:var(--header);height:calc(100vh - var(--header));padding:41px 20px 16px 7px;overflow:auto}.rightbar-title{font-weight:720;font-size:13px;color:var(--ink);margin:0 0 11px}.outline a{display:block;border-left:1px solid var(--line);padding:7px 0 7px 11px;color:#697d78;font-size:13px;line-height:1.4}.outline a.active{border-left:2px solid #327d6b;color:var(--accent-dark);font-weight:700;padding-left:10px}.rightbar-note{margin-top:25px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}.rightbar-note a{display:block;margin-top:8px;font-size:13px;font-weight:600}.overlay{display:none}.mobile-search{display:none}
+.module-link{display:block;margin:8px 8px 9px;padding:8px 0;font-size:14px;line-height:1.4;font-weight:700;color:var(--accent-dark)}.module-link:hover{color:var(--accent);text-decoration:underline}.module-transition{margin-top:30px}.module-transition a{display:block;border:1px solid var(--line);border-radius:8px;padding:15px 20px;background:#fafcfa}.module-transition a:hover{background:var(--tint);text-decoration:none}.module-transition small{display:block;font-size:12px;color:var(--muted)}.module-transition strong{font-size:16px}.lesson-section p code{background:#eef3f0;padding:2px 4px;border-radius:4px;font-size:.9em}pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.highlight .hll { background-color: #ffffcc }
+.highlight { background: #f8f8f8; }
+.highlight .c { color: #3D7B7B; font-style: italic } /* Comment */
+.highlight .err { border: 1px solid #F00 } /* Error */
+.highlight .k { color: #008000; font-weight: bold } /* Keyword */
+.highlight .o { color: #666 } /* Operator */
+.highlight .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.highlight .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.highlight .cp { color: #9C6500 } /* Comment.Preproc */
+.highlight .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.highlight .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.highlight .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.highlight .gd { color: #A00000 } /* Generic.Deleted */
+.highlight .ge { font-style: italic } /* Generic.Emph */
+.highlight .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.highlight .gr { color: #E40000 } /* Generic.Error */
+.highlight .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.highlight .gi { color: #008400 } /* Generic.Inserted */
+.highlight .go { color: #717171 } /* Generic.Output */
+.highlight .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.highlight .gs { font-weight: bold } /* Generic.Strong */
+.highlight .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.highlight .gt { color: #04D } /* Generic.Traceback */
+.highlight .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.highlight .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.highlight .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.highlight .kp { color: #008000 } /* Keyword.Pseudo */
+.highlight .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.highlight .kt { color: #B00040 } /* Keyword.Type */
+.highlight .m { color: #666 } /* Literal.Number */
+.highlight .s { color: #BA2121 } /* Literal.String */
+.highlight .na { color: #687822 } /* Name.Attribute */
+.highlight .nb { color: #008000 } /* Name.Builtin */
+.highlight .nc { color: #00F; font-weight: bold } /* Name.Class */
+.highlight .no { color: #800 } /* Name.Constant */
+.highlight .nd { color: #A2F } /* Name.Decorator */
+.highlight .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.highlight .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.highlight .nf { color: #00F } /* Name.Function */
+.highlight .nl { color: #767600 } /* Name.Label */
+.highlight .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.highlight .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.highlight .nv { color: #19177C } /* Name.Variable */
+.highlight .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.highlight .w { color: #BBB } /* Text.Whitespace */
+.highlight .mb { color: #666 } /* Literal.Number.Bin */
+.highlight .mf { color: #666 } /* Literal.Number.Float */
+.highlight .mh { color: #666 } /* Literal.Number.Hex */
+.highlight .mi { color: #666 } /* Literal.Number.Integer */
+.highlight .mo { color: #666 } /* Literal.Number.Oct */
+.highlight .sa { color: #BA2121 } /* Literal.String.Affix */
+.highlight .sb { color: #BA2121 } /* Literal.String.Backtick */
+.highlight .sc { color: #BA2121 } /* Literal.String.Char */
+.highlight .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.highlight .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.highlight .s2 { color: #BA2121 } /* Literal.String.Double */
+.highlight .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.highlight .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.highlight .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.highlight .sx { color: #008000 } /* Literal.String.Other */
+.highlight .sr { color: #A45A77 } /* Literal.String.Regex */
+.highlight .s1 { color: #BA2121 } /* Literal.String.Single */
+.highlight .ss { color: #19177C } /* Literal.String.Symbol */
+.highlight .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.highlight .fm { color: #00F } /* Name.Function.Magic */
+.highlight .vc { color: #19177C } /* Name.Variable.Class */
+.highlight .vg { color: #19177C } /* Name.Variable.Global */
+.highlight .vi { color: #19177C } /* Name.Variable.Instance */
+.highlight .vm { color: #19177C } /* Name.Variable.Magic */
+.highlight .il { color: #666 } /* Literal.Number.Integer.Long */
+@media(max-width:1200px){:root{--sidebar:243px;--right:185px}.site-header{gap:18px;padding:0 20px}.rightbar{padding-right:13px}main{padding-left:32px;padding-right:32px}}
+@media(max-width:1000px){:root{--sidebar:228px}.layout{grid-template-columns:var(--sidebar) minmax(0,1fr)}.rightbar{display:none}.top-middle{display:none}.search-wrap{width:300px}.brand{font-size:18px}main{padding-top:30px}}
+@media(max-width:700px){:root{--header:60px}.site-header{gap:10px;padding:0 14px}.menu-button{display:block}.brand{font-size:17px;gap:7px}.brand-mark{width:26px;height:26px}.search-wrap{width:40px;flex:0 0 40px}.search-box{padding:10px;justify-content:center}.search-box input,.search-box .key{display:none}.search-wrap.open{position:absolute;left:12px;right:12px;width:auto;z-index:40}.search-wrap.open .search-box input{display:block}.search-wrap.open .search-box{background:white}.layout{display:block}.sidebar{display:none;position:fixed;width:min(310px,87vw);top:var(--header);bottom:0;left:0;z-index:25;box-shadow:6px 0 24px #182e2b15}.sidebar.open{display:block}.overlay.open{display:block;position:fixed;inset:var(--header) 0 0;background:#142e2c44;z-index:24}main{padding:22px 20px 50px}.breadcrumb{margin-bottom:18px}.lead{font-size:17px}.action-strip{gap:7px}.action{font-size:13px;padding:8px 10px}.flow{grid-template-columns:1fr 17px 1fr 17px 1fr}.flow-node{padding:11px 5px;min-height:83px}.flow-node b{font-size:12px}.flow-node span{font-size:11px}.lesson-heading{font-size:25px}.highlight pre{font-size:12px}.callout{padding:13px 15px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+<style>.math-display{overflow-x:auto;padding:8px 0;margin:12px 0;text-align:center}.lesson-section h3{line-height:1.35}.module-transition{display:grid;gap:10px}</style>
+<script>window.MathJax={tex:{inlineMath:[['$','$']],displayMath:[['$$','$$']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<header class="site-header">
+<button class="menu-button" id="menu-btn" aria-label="Open curriculum" aria-expanded="false">☰</button>
+<a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Beyond the Black Box</a>
+<nav class="top-middle" aria-label="Primary navigation"><a class="active" href="index.html">Tutorials</a><a href="#practice">Exercises</a><a href="https://github.com/Beier-H/beyond-the-black-box" target="_blank" rel="noopener">GitHub</a></nav>
+<div class="search-wrap" id="search-wrap"><div class="search-box" id="search-box"><span class="search-icon" aria-hidden="true"></span><input id="search" type="search" placeholder="Search this lab" aria-label="Search tutorial" autocomplete="off"><span class="key">Ctrl K</span></div><div class="search-results" id="search-results" hidden></div></div>
+</header>
+<div class="overlay" id="overlay"></div>
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+<div class="sidebar-label">Project curriculum</div>
+<div class="lab-title">Lab 01: LLM Content Safety</div>
+<a class="module-link" href="index.html">1 · Dataset engineering</a><a class="module-link" href="baseline.html">2 · Statistical ML baseline</a><div class="sidebar-module">3 · Inside the Transformer</div>
+<nav aria-label="Lessons"><a class="lesson-link" href="#why-transformer" data-section="why-transformer"><span class="lesson-number">3.1</span><span>Why a Transformer?</span><span class="check-mark" aria-hidden="true"></span></a><a class="lesson-link" href="#tokenization" data-section="tokenization"><span class="lesson-number">3.2</span><span>Tokenization and batch shapes</span><span class="check-mark" aria-hidden="true"></span></a><a class="lesson-link" href="#embeddings" data-section="embeddings"><span class="lesson-number">3.3</span><span>Embeddings and position</span><span class="check-mark" aria-hidden="true"></span></a><a class="lesson-link" href="#attention" data-section="attention"><span class="lesson-number">3.4</span><span>Self-attention from first principles</span><span class="check-mark" aria-hidden="true"></span></a><a class="lesson-link" href="#learn-qkv" data-section="learn-qkv"><span class="lesson-number">3.5</span><span>How are Q, K and V learned?</span><span class="check-mark" aria-hidden="true"></span></a><a class="lesson-link" href="#transformer-block" data-section="transformer-block"><span class="lesson-number">3.6</span><span>Multi-head attention and Transformer blocks</span><span class="check-mark" aria-hidden="true"></span></a><a class="lesson-link" href="#pretrained" data-section="pretrained"><span class="lesson-number">3.7</span><span>Inside a pretrained forward pass</span><span class="check-mark" aria-hidden="true"></span></a><a class="lesson-link" href="#practice" data-section="practice"><span class="lesson-number">3.8</span><span>Exercises and research checkpoint</span><span class="check-mark" aria-hidden="true"></span></a></nav>
+<div class="upcoming">
+<div class="sidebar-label">Upcoming modules</div>
+
+
+<div class="future">4 · Train a safety classifier</div>
+<div class="future">5 · Fine-tune with LoRA</div>
+<div class="future">6 · Evaluation and thresholds</div>
+<div class="future">7 · Robustness experiments</div>
+<div class="future">8 · Research report</div>
+</div>
+<div class="sidebar-foot"><div class="progress-title"><span>Module progress</span><span id="progress-count">0/8</span></div><div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div><div class="progress-caption">Saved in this browser</div></div>
+</aside>
+<main id="top">
+<div class="breadcrumb"><a href="#top">Tutorials</a><span class="slash">/</span><span>LLM Content Safety</span><span class="slash">/</span><span>Inside the Transformer</span></div>
+<div class="eyebrow">Module 3 · Inside the Transformer</div>
+<h1>Inside the<br class="desktop-break"> Transformer</h1>
+<p class="lead">Open the Transformer black box: trace a prompt through token IDs, embeddings, learned Q/K/V projections, contextual attention, and the pretrained encoder.</p>
+<div class="meta"><span>Beginner</span><span>120–150 min</span><span>Python · PyTorch</span><span>CPU runtime</span></div>
+<div class="action-strip"><a class="action primary" id="colab" href="https://colab.research.google.com/github/Beier-H/beyond-the-black-box/blob/main/notebooks/03_inside_the_transformer.ipynb" target="_blank" rel="noopener"><span class="colab-symbol" aria-hidden="true">◎</span>Open in Colab</a><a class="action" id="download" href="notebooks/03_inside_the_transformer.ipynb" download="03_inside_the_transformer.ipynb"><span class="download-symbol" aria-hidden="true">↓</span>Download notebook</a><a class="action" href="https://huggingface.co/distilbert/distilbert-base-uncased" target="_blank" rel="noopener">Model card</a></div>
+<p class="action-hint" id="colab-hint">Open the notebook directly in Colab, or <a href="https://github.com/Beier-H/beyond-the-black-box/blob/main/notebooks/03_inside_the_transformer.ipynb" target="_blank" rel="noopener">view its source on GitHub</a>.</p>
+<div class="callout"><strong>What you will learn</strong><ul><li>Understand token IDs, embeddings, padding and sequence dimensions.</li><li>Calculate scaled dot-product attention by hand and in NumPy.</li><li>Learn how forward and backward passes update Q, K and V projections.</li><li>Inspect a real DistilBERT model and connect its representations to classification.</li></ul></div>
+<div class="flow" aria-label="Transformer pipeline"><div class="flow-node"><b>Token IDs</b><span>Text + positions</span></div><span class="flow-arrow" aria-hidden="true">›</span><div class="flow-node active"><b>Transformer</b><span>Contextual features</span></div><span class="flow-arrow" aria-hidden="true">›</span><div class="flow-node"><b>Classifier</b><span>Module 4</span></div></div><p class="figure-caption">This module opens the encoder; we train the safety head in the next module.</p>
+<section class="lesson-section" id="why-transformer" data-title="Why a Transformer?"><div class="section-kicker">Lesson 3.1</div><h2 class="lesson-heading">Why a Transformer?</h2><p class="section-summary">Connect the statistical baseline to contextual representations.</p>
+<h3>What changes after Module 2?</h3>
+<p>Our TF-IDF model represents a prompt by term frequencies and rarity. It does not learn a separate representation for each occurrence of a word. Consider these harmless examples:</p>
+<ul>
+<li>The animal chased the dog.</li>
+<li>The dog chased the animal.</li>
+</ul>
+<p>The unigram counts are identical although the roles are reversed. Bigrams retain some local order, but a Transformer can learn relationships across a sequence.</p>
+<p>A Transformer encoder turns each token into a context-dependent vector. Instead of directly learning a separate classifier coefficient for every vocabulary term, we can learn a classifier on top of these dense vectors.</p>
+<p><strong>Our pipeline:</strong> text → token IDs → embeddings → Transformer layers → pooled representation → safety classification head.</p>
+<p>This module studies the encoder. We will not train on or display Aegis records yet. In Module 4, we will attach and train a classifier using the same cleaned splits as Module 2.</p>
+<h3>Setup</h3>
+<p>The notebook runs independently on CPU in Colab. The pretrained model download requires internet access and a few hundred MB; a GPU is optional. Run the cells in order.</p>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [01]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="1" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="o">%</span><span class="n">pip</span> <span class="n">install</span> <span class="o">-</span><span class="n">q</span> <span class="s2">"transformers&gt;=4.51,&lt;5"</span> <span class="n">numpy</span> <span class="n">matplotlib</span> <span class="n">scikit</span><span class="o">-</span><span class="n">learn</span>
+</pre></div>
+<textarea hidden id="code-1">%pip install -q &quot;transformers&gt;=4.51,&lt;5&quot; numpy matplotlib scikit-learn</textarea></div>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [02]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="2" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">torch</span><span class="w"> </span><span class="kn">import</span> <span class="n">nn</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch.nn.functional</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">F</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">transformers</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">AutoTokenizer</span><span class="p">,</span> <span class="n">AutoModel</span>
+
+<span class="n">SEED</span> <span class="o">=</span> <span class="mi">42</span>
+<span class="n">torch</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="n">SEED</span><span class="p">)</span>
+<span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="n">SEED</span><span class="p">)</span>
+<span class="n">device</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="s2">"cuda"</span> <span class="k">if</span> <span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">is_available</span><span class="p">()</span> <span class="k">else</span> <span class="s2">"cpu"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"PyTorch:"</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Transformers:"</span><span class="p">,</span> <span class="n">transformers</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Device:"</span><span class="p">,</span> <span class="n">device</span><span class="p">)</span>
+</pre></div>
+<textarea hidden id="code-2">import math
+import numpy as np
+import torch
+from torch import nn
+import torch.nn.functional as F
+import matplotlib.pyplot as plt
+import transformers
+from transformers import AutoTokenizer, AutoModel
+
+SEED = 42
+torch.manual_seed(SEED)
+np.random.seed(SEED)
+device = torch.device(&quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;)
+print(&quot;PyTorch:&quot;, torch.__version__)
+print(&quot;Transformers:&quot;, transformers.__version__)
+print(&quot;Device:&quot;, device)</textarea></div>
+<p>We use DistilBERT, a relatively compact pretrained encoder derived from BERT. It was trained with masked language modeling, teacher-model distillation and a representation-matching objective. It is <strong>not</strong> a pretrained safety classifier.</p>
+<p>Unlike a GPT-style decoder, which usually predicts the next token using earlier tokens, a bidirectional encoder can attend to tokens on both sides of a position. This makes encoders useful for classification.</p>
+<button class="complete-button" type="button" data-complete="why-transformer"><span class="complete-box">✓</span><span>Mark lesson complete</span></button></section>
+<section class="lesson-section" id="tokenization" data-title="Tokenization and batch shapes"><div class="section-kicker">Lesson 3.2</div><h2 class="lesson-heading">Tokenization and batch shapes</h2><p class="section-summary">See how strings become integer IDs and how padding and masks work.</p>
+<h3>Step 1: Split text into tokens</h3>
+<p>A tokenizer has a vocabulary that maps tokens to integer IDs. A token can be a whole word, a subword, punctuation, or a special symbol.</p>
+<p>DistilBERT&#x27;s uncased tokenizer uses WordPiece. A word may become several pieces; the prefix <code>##</code> marks a continuation within a word. IDs are arbitrary vocabulary indices, not numeric meanings. A token with ID 5000 is not necessarily more meaningful than ID 100.</p>
+<p>The pretrained model expects its original tokenizer: a different vocabulary would make the IDs point to the wrong embedding rows.</p>
+<h3>Inspect a real tokenizer</h3>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [03]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="3" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="n">MODEL_ID</span> <span class="o">=</span> <span class="s2">"distilbert/distilbert-base-uncased"</span>
+<span class="n">tokenizer</span> <span class="o">=</span> <span class="n">AutoTokenizer</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="n">MODEL_ID</span><span class="p">)</span>
+<span class="n">sentence</span> <span class="o">=</span> <span class="s2">"The unbelievable story surprised me."</span>
+
+<span class="n">tokens</span> <span class="o">=</span> <span class="n">tokenizer</span><span class="o">.</span><span class="n">tokenize</span><span class="p">(</span><span class="n">sentence</span><span class="p">)</span>
+<span class="n">ids</span> <span class="o">=</span> <span class="n">tokenizer</span><span class="o">.</span><span class="n">convert_tokens_to_ids</span><span class="p">(</span><span class="n">tokens</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">tokens</span><span class="p">,</span> <span class="n">ids</span><span class="p">)))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Vocabulary size:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">tokenizer</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Special tokens:"</span><span class="p">,</span> <span class="n">tokenizer</span><span class="o">.</span><span class="n">special_tokens_map</span><span class="p">)</span>
+</pre></div>
+<textarea hidden id="code-3">MODEL_ID = &quot;distilbert/distilbert-base-uncased&quot;
+tokenizer = AutoTokenizer.from_pretrained(MODEL_ID)
+sentence = &quot;The unbelievable story surprised me.&quot;
+
+tokens = tokenizer.tokenize(sentence)
+ids = tokenizer.convert_tokens_to_ids(tokens)
+print(list(zip(tokens, ids)))
+print(&quot;Vocabulary size:&quot;, len(tokenizer))
+print(&quot;Special tokens:&quot;, tokenizer.special_tokens_map)</textarea></div>
+<h3>Step 2: Prepare a batch</h3>
+<p>A batch contains several examples. Because tensor rows need equal lengths, we append padding tokens to shorter examples. The attention mask indicates which positions are real tokens (1) and which are padding (0).</p>
+<p>The tokenizer also adds special tokens: <code>[CLS]</code> at the beginning and <code>[SEP]</code> at the end of a single sequence.</p>
+<p>If $B$ is the batch size and $T$ is the padded sequence length:</p>
+<ul>
+<li><code>input_ids</code>: shape $(B,T)$, integer vocabulary IDs.</li>
+<li><code>attention_mask</code>: shape $(B,T)$, binary values.</li>
+</ul>
+<p>Truncation limits long sequences. It reduces computation but may remove safety-relevant context; later we will measure its impact rather than silently ignore it.</p>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [04]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="4" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="n">texts</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"A dog ran home."</span><span class="p">,</span> <span class="s2">"A small bird flew across the garden."</span><span class="p">]</span>
+<span class="n">batch</span> <span class="o">=</span> <span class="n">tokenizer</span><span class="p">(</span>
+    <span class="n">texts</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">truncation</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">max_length</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span> <span class="n">return_tensors</span><span class="o">=</span><span class="s2">"pt"</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"IDs:</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">batch</span><span class="p">[</span><span class="s2">"input_ids"</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Mask:</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">batch</span><span class="p">[</span><span class="s2">"attention_mask"</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Shape:"</span><span class="p">,</span> <span class="n">batch</span><span class="p">[</span><span class="s2">"input_ids"</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">batch</span><span class="p">[</span><span class="s2">"input_ids"</span><span class="p">]:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">tokenizer</span><span class="o">.</span><span class="n">convert_ids_to_tokens</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">tolist</span><span class="p">()))</span>
+
+<span class="k">assert</span> <span class="n">batch</span><span class="p">[</span><span class="s2">"input_ids"</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span> <span class="o">==</span> <span class="n">batch</span><span class="p">[</span><span class="s2">"attention_mask"</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span>
+</pre></div>
+<textarea hidden id="code-4">texts = [&quot;A dog ran home.&quot;, &quot;A small bird flew across the garden.&quot;]
+batch = tokenizer(
+    texts, padding=True, truncation=True,
+    max_length=32, return_tensors=&quot;pt&quot;
+)
+print(&quot;IDs:\n&quot;, batch[&quot;input_ids&quot;])
+print(&quot;Mask:\n&quot;, batch[&quot;attention_mask&quot;])
+print(&quot;Shape:&quot;, batch[&quot;input_ids&quot;].shape)
+for row in batch[&quot;input_ids&quot;]:
+    print(tokenizer.convert_ids_to_tokens(row.tolist()))
+
+assert batch[&quot;input_ids&quot;].shape == batch[&quot;attention_mask&quot;].shape</textarea></div>
+<p><strong>Try it:</strong> Change <code>max_length</code> from 32 to 6. Which words disappear? Does the attention mask still mark the special tokens as valid positions?</p>
+<p>A character count from Module 1 is not the same as a token count. A tokenizer determines the number of tokens.</p>
+<button class="complete-button" type="button" data-complete="tokenization"><span class="complete-box">✓</span><span>Mark lesson complete</span></button></section>
+<section class="lesson-section" id="embeddings" data-title="Embeddings and position"><div class="section-kicker">Lesson 3.3</div><h2 class="lesson-heading">Embeddings and position</h2><p class="section-summary">Derive an embedding lookup from one-hot encoding, then inspect pretrained vectors.</p>
+<h3>From token ID to vector</h3>
+<p>Let $V$ be the vocabulary size and $d$ the embedding dimension. The model contains a trainable embedding matrix:</p>
+<div class="math-display">$$E\in\mathbb{R}^{V\times d}$$</div>
+<p>Each row stores the vector for a token ID. If token $i$ is encoded as a one-hot row vector $e_i$ (1 at index $i$, 0 elsewhere), then</p>
+<div class="math-display">$$x_i=e_iE=E_{i,:}$$</div>
+<p>In practice, <code>nn.Embedding</code> retrieves the row directly instead of building a huge one-hot vector.</p>
+<h3>A small example by hand</h3>
+<p>Use a four-token vocabulary and a 3-dimensional embedding. These numbers are invented to demonstrate the operation, not learned semantic features.</p>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [05]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="5" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="n">vocab</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"[PAD]"</span><span class="p">,</span> <span class="s2">"cat"</span><span class="p">,</span> <span class="s2">"dog"</span><span class="p">,</span> <span class="s2">"bird"</span><span class="p">]</span>
+<span class="n">E</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span>
+    <span class="p">[</span><span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">],</span>
+    <span class="p">[</span><span class="mf">0.6</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">],</span>
+    <span class="p">[</span><span class="mf">0.7</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">],</span>
+    <span class="p">[</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">]</span>
+<span class="p">])</span>
+<span class="n">token_id</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>  <span class="c1"># dog</span>
+<span class="n">one_hot</span> <span class="o">=</span> <span class="n">F</span><span class="o">.</span><span class="n">one_hot</span><span class="p">(</span><span class="n">token_id</span><span class="p">,</span> <span class="n">num_classes</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">vocab</span><span class="p">))</span><span class="o">.</span><span class="n">float</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"One-hot:"</span><span class="p">,</span> <span class="n">one_hot</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Matrix multiplication:"</span><span class="p">,</span> <span class="n">one_hot</span> <span class="o">@</span> <span class="n">E</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Direct lookup:"</span><span class="p">,</span> <span class="n">E</span><span class="p">[</span><span class="n">token_id</span><span class="p">])</span>
+<span class="k">assert</span> <span class="n">torch</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">one_hot</span> <span class="o">@</span> <span class="n">E</span><span class="p">,</span> <span class="n">E</span><span class="p">[</span><span class="n">token_id</span><span class="p">])</span>
+
+<span class="n">embedding</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Embedding</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="n">E</span><span class="p">,</span> <span class="n">freeze</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">toy_ids</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]])</span>
+<span class="n">toy_vectors</span> <span class="o">=</span> <span class="n">embedding</span><span class="p">(</span><span class="n">toy_ids</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Batch IDs:"</span><span class="p">,</span> <span class="n">toy_ids</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Embedding output:"</span><span class="p">,</span> <span class="n">toy_vectors</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+</pre></div>
+<textarea hidden id="code-5">vocab = [&quot;[PAD]&quot;, &quot;cat&quot;, &quot;dog&quot;, &quot;bird&quot;]
+E = torch.tensor([
+    [0., 0., 0.],
+    [0.6, 0.8, 0.1],
+    [0.7, 0.7, 0.2],
+    [0.2, 0.3, 0.9]
+])
+token_id = torch.tensor(2)  # dog
+one_hot = F.one_hot(token_id, num_classes=len(vocab)).float()
+print(&quot;One-hot:&quot;, one_hot)
+print(&quot;Matrix multiplication:&quot;, one_hot @ E)
+print(&quot;Direct lookup:&quot;, E[token_id])
+assert torch.allclose(one_hot @ E, E[token_id])
+
+embedding = nn.Embedding.from_pretrained(E, freeze=False)
+toy_ids = torch.tensor([[1, 2, 3], [2, 1, 0]])
+toy_vectors = embedding(toy_ids)
+print(&quot;Batch IDs:&quot;, toy_ids.shape)
+print(&quot;Embedding output:&quot;, toy_vectors.shape)</textarea></div>
+<h3>How does an embedding learn meaning?</h3>
+<p>At initialization, an embedding can contain random numbers. During pretraining, the model repeatedly predicts targets from text and backpropagates the loss through the encoder into the embedding rows. Words that appear in related contexts can acquire related representations; this is learned from the task, not from manually labeling coordinates as &quot;animal&quot; or &quot;color.&quot;</p>
+<p>A useful similarity measure is cosine similarity:</p>
+<div class="math-display">$$\cos(u,v)=\frac{u^\top v}{\|u\|_2\|v\|_2}$$</div>
+<p>It measures vector direction rather than magnitude. A high cosine score is not proof of semantic equivalence.</p>
+<h3>Position matters</h3>
+<p>Embedding lookup alone gives the same vector for every occurrence of a token. DistilBERT also learns a positional embedding for each input position. Conceptually, the initial vector at position $t$ is</p>
+<div class="math-display">$$x_t=E_{\text{ID}_t}+P_t$$</div>
+<p>DistilBERT applies normalization and dropout to this sum. The encoder then makes contextual updates. In training, dropout may randomly zero activations; evaluation disables it.</p>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [06]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="6" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="c1"># Load the pretrained encoder, without a classification head.</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">AutoModel</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span>
+    <span class="n">MODEL_ID</span><span class="p">,</span> <span class="n">attn_implementation</span><span class="o">=</span><span class="s2">"eager"</span>
+<span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">device</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>
+
+<span class="n">E_real</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">get_input_embeddings</span><span class="p">()</span><span class="o">.</span><span class="n">weight</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Embedding table:"</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">E_real</span><span class="o">.</span><span class="n">shape</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Hidden size:"</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">dim</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Layers:"</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">n_layers</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Attention heads:"</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">n_heads</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Parameters:"</span><span class="p">,</span> <span class="nb">sum</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">numel</span><span class="p">()</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">model</span><span class="o">.</span><span class="n">parameters</span><span class="p">()))</span>
+
+<span class="c1"># Use tokens that are single vocabulary entries.</span>
+<span class="n">words</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"cat"</span><span class="p">,</span> <span class="s2">"dog"</span><span class="p">,</span> <span class="s2">"bird"</span><span class="p">,</span> <span class="s2">"car"</span><span class="p">]</span>
+<span class="n">word_ids</span> <span class="o">=</span> <span class="n">tokenizer</span><span class="o">.</span><span class="n">convert_tokens_to_ids</span><span class="p">(</span><span class="n">words</span><span class="p">)</span>
+<span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
+    <span class="n">vectors</span> <span class="o">=</span> <span class="n">E_real</span><span class="p">[</span><span class="n">word_ids</span><span class="p">]</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span>
+    <span class="n">unit</span> <span class="o">=</span> <span class="n">F</span><span class="o">.</span><span class="n">normalize</span><span class="p">(</span><span class="n">vectors</span><span class="p">,</span> <span class="n">dim</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">similarities</span> <span class="o">=</span> <span class="n">unit</span> <span class="o">@</span> <span class="n">unit</span><span class="o">.</span><span class="n">T</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Order:"</span><span class="p">,</span> <span class="n">words</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">similarities</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">decimals</span><span class="o">=</span><span class="mi">3</span><span class="p">))</span>
+</pre></div>
+<textarea hidden id="code-6"># Load the pretrained encoder, without a classification head.
+model = AutoModel.from_pretrained(
+    MODEL_ID, attn_implementation=&quot;eager&quot;
+).to(device)
+model.eval()
+
+E_real = model.get_input_embeddings().weight
+print(&quot;Embedding table:&quot;, tuple(E_real.shape))
+print(&quot;Hidden size:&quot;, model.config.dim)
+print(&quot;Layers:&quot;, model.config.n_layers)
+print(&quot;Attention heads:&quot;, model.config.n_heads)
+print(&quot;Parameters:&quot;, sum(p.numel() for p in model.parameters()))
+
+# Use tokens that are single vocabulary entries.
+words = [&quot;cat&quot;, &quot;dog&quot;, &quot;bird&quot;, &quot;car&quot;]
+word_ids = tokenizer.convert_tokens_to_ids(words)
+with torch.no_grad():
+    vectors = E_real[word_ids].cpu()
+    unit = F.normalize(vectors, dim=-1)
+    similarities = unit @ unit.T
+print(&quot;Order:&quot;, words)
+print(similarities.round(decimals=3))</textarea></div>
+<p>The output of a real embedding lookup has shape $(B,T,d)$. For example, $(2,10,768)$ means two sequences, ten token positions per sequence, and 768 features per position. It does <strong>not</strong> mean ten documents or 768 tokens.</p>
+<p>Notice that our real embedding similarities are empirical results. They do not have to match the toy table above, and a single static embedding cannot represent every sense of a word.</p>
+<button class="complete-button" type="button" data-complete="embeddings"><span class="complete-box">✓</span><span>Mark lesson complete</span></button></section>
+<section class="lesson-section" id="attention" data-title="Self-attention from first principles"><div class="section-kicker">Lesson 3.4</div><h2 class="lesson-heading">Self-attention from first principles</h2><p class="section-summary">Calculate Q, K, V, scaled scores, softmax and weighted sums.</p>
+<h3>Why do tokens need to interact?</h3>
+<p>In &quot;The bird opened its wings&quot;, the meaning of &quot;its&quot; depends on other tokens. Self-attention lets each position combine information from the rest of its sequence.</p>
+<p>Consider a single sequence represented by $X\in\mathbb{R}^{T\times d}$. A row of $X$ is one token vector. For one attention head, the model learns three projection matrices:</p>
+<div class="math-display">$$W_Q,W_K\in\mathbb{R}^{d\times d_k},
+\qquad W_V\in\mathbb{R}^{d\times d_v}$$</div>
+<div class="math-display">$$Q=XW_Q,\qquad K=XW_K,\qquad V=XW_V$$</div>
+<ul>
+<li><strong>Query (Q):</strong> a vector used to score other positions.</li>
+<li><strong>Key (K):</strong> a vector used to match queries.</li>
+<li><strong>Value (V):</strong> the information to be combined if a position receives attention.</li>
+</ul>
+<p>The same input creates all three, hence <em>self</em>-attention. The matrices are separate learned parameters shared across token positions, not manually designed filters.</p>
+<h3>Calculate the attention scores</h3>
+<div class="math-display">$$S=\frac{QK^\top}{\sqrt{d_k}}
+\in\mathbb{R}^{T\times T}$$</div>
+<p>Entry $S_{ij}$ is the scaled dot product of query $i$ with key $j$. Dividing by $\sqrt{d_k}$ helps keep dot products from becoming excessively large as the head dimension grows.</p>
+<h3>Convert scores into weights, then mix values</h3>
+<p>Apply softmax separately to each row:</p>
+<div class="math-display">$$A_{ij}=\frac{e^{S_{ij}}}{\sum_{r=1}^{T}e^{S_{ir}}}$$</div>
+<p>Each row of $A$ sums to 1. Its entries are <strong>attention weights</strong>, not safety probabilities.</p>
+<div class="math-display">$$H=AV, \qquad h_i=\sum_{j=1}^{T}A_{ij}v_j$$</div>
+<p>Thus the output at each token is a weighted combination of value vectors.</p>
+<h3>Work through an example</h3>
+<p>The following matrices are fixed toy values. They omit biases and positions so we can clearly see the arithmetic.</p>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [07]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="7" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="n">X</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">1.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.</span><span class="p">,</span> <span class="mf">1.</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.</span><span class="p">,</span> <span class="mf">1.</span><span class="p">]])</span>
+<span class="n">Wq</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">Wk</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">1.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.</span><span class="p">,</span> <span class="mf">2.</span><span class="p">]])</span>
+<span class="n">Wv</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">2.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.</span><span class="p">,</span> <span class="mf">1.</span><span class="p">]])</span>
+
+<span class="n">Q</span><span class="p">,</span> <span class="n">K</span><span class="p">,</span> <span class="n">V</span> <span class="o">=</span> <span class="n">X</span> <span class="o">@</span> <span class="n">Wq</span><span class="p">,</span> <span class="n">X</span> <span class="o">@</span> <span class="n">Wk</span><span class="p">,</span> <span class="n">X</span> <span class="o">@</span> <span class="n">Wv</span>
+<span class="n">S</span> <span class="o">=</span> <span class="n">Q</span> <span class="o">@</span> <span class="n">K</span><span class="o">.</span><span class="n">T</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">K</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">softmax_rows</span><span class="p">(</span><span class="n">scores</span><span class="p">):</span>
+    <span class="n">exp</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">scores</span> <span class="o">-</span> <span class="n">scores</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">exp</span> <span class="o">/</span> <span class="n">exp</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+<span class="n">A</span> <span class="o">=</span> <span class="n">softmax_rows</span><span class="p">(</span><span class="n">S</span><span class="p">)</span>
+<span class="n">H</span> <span class="o">=</span> <span class="n">A</span> <span class="o">@</span> <span class="n">V</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"Q"</span><span class="p">,</span> <span class="n">Q</span><span class="p">),</span> <span class="p">(</span><span class="s2">"K"</span><span class="p">,</span> <span class="n">K</span><span class="p">),</span> <span class="p">(</span><span class="s2">"V"</span><span class="p">,</span> <span class="n">V</span><span class="p">),</span>
+                    <span class="p">(</span><span class="s2">"Scores"</span><span class="p">,</span> <span class="n">S</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Weights"</span><span class="p">,</span> <span class="n">A</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Output"</span><span class="p">,</span> <span class="n">H</span><span class="p">)]:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">A</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span>
+</pre></div>
+<textarea hidden id="code-7">X = np.array([[1., 0.], [0., 1.], [1., 1.]])
+Wq = np.eye(2)
+Wk = np.array([[1., 0.], [0., 2.]])
+Wv = np.array([[2., 0.], [0., 1.]])
+
+Q, K, V = X @ Wq, X @ Wk, X @ Wv
+S = Q @ K.T / np.sqrt(K.shape[-1])
+
+def softmax_rows(scores):
+    exp = np.exp(scores - scores.max(axis=-1, keepdims=True))
+    return exp / exp.sum(axis=-1, keepdims=True)
+
+A = softmax_rows(S)
+H = A @ V
+for name, value in [(&quot;Q&quot;, Q), (&quot;K&quot;, K), (&quot;V&quot;, V),
+                    (&quot;Scores&quot;, S), (&quot;Weights&quot;, A), (&quot;Output&quot;, H)]:
+    print(name, value.shape)
+    print(np.round(value, 3))
+assert np.allclose(A.sum(axis=-1), 1)</textarea></div>
+<p>For query 0, the dot products before scaling are $[1,0,1]$. After scaling, its softmax weights are approximately $[0.401,0.198,0.401]$. The first output is their weighted combination of the three value vectors.</p>
+<p>The softmax implementation subtracts the row maximum before exponentiation for numerical stability. Because the numerator and denominator are scaled by the same factor, the mathematical probabilities are unchanged.</p>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [08]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="8" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"token 0"</span><span class="p">,</span> <span class="s2">"token 1"</span><span class="p">,</span> <span class="s2">"token 2"</span><span class="p">]</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="n">im</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">vmin</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"Greens"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xticks</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="n">names</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_yticks</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="n">names</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Key / value position"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Query position"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
+        <span class="n">ax</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="n">j</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">A</span><span class="p">[</span><span class="n">i</span><span class="p">,</span><span class="n">j</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">ha</span><span class="o">=</span><span class="s2">"center"</span><span class="p">,</span> <span class="n">va</span><span class="o">=</span><span class="s2">"center"</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">im</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Attention weight"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+<textarea hidden id="code-8">names = [&quot;token 0&quot;, &quot;token 1&quot;, &quot;token 2&quot;]
+fig, ax = plt.subplots(figsize=(5, 4))
+im = ax.imshow(A, vmin=0, vmax=1, cmap=&quot;Greens&quot;)
+ax.set_xticks(range(3), names)
+ax.set_yticks(range(3), names)
+ax.set_xlabel(&quot;Key / value position&quot;)
+ax.set_ylabel(&quot;Query position&quot;)
+for i in range(3):
+    for j in range(3):
+        ax.text(j, i, f&quot;{A[i,j]:.2f}&quot;, ha=&quot;center&quot;, va=&quot;center&quot;)
+fig.colorbar(im, ax=ax, label=&quot;Attention weight&quot;)
+plt.show()</textarea></div>
+<h3>Mask out padding</h3>
+<p>Padding is artificial. Before softmax, set scores for padded key positions to negative infinity, so they get zero weight. In the toy sequence below, position 2 is a padded key. Every query can still attend to key positions 0 and 1.</p>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [09]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="9" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="n">key_mask</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="kc">True</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="kc">False</span><span class="p">])</span>
+<span class="n">masked_scores</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">key_mask</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:],</span> <span class="n">S</span><span class="p">,</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">)</span>
+<span class="n">masked_A</span> <span class="o">=</span> <span class="n">softmax_rows</span><span class="p">(</span><span class="n">masked_scores</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">masked_A</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">masked_A</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">],</span> <span class="mi">0</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">masked_A</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span>
+</pre></div>
+<textarea hidden id="code-9">key_mask = np.array([True, True, False])
+masked_scores = np.where(key_mask[None, :], S, -np.inf)
+masked_A = softmax_rows(masked_scores)
+print(np.round(masked_A, 3))
+assert np.allclose(masked_A[:, 2], 0)
+assert np.allclose(masked_A.sum(axis=-1), 1)</textarea></div>
+<p>We assume at least one valid key per sequence. Otherwise every score would be masked and the softmax would be undefined. Padded query outputs can still exist; exclude those positions when pooling.</p>
+<button class="complete-button" type="button" data-complete="attention"><span class="complete-box">✓</span><span>Mark lesson complete</span></button></section>
+<section class="lesson-section" id="learn-qkv" data-title="How are Q, K and V learned?"><div class="section-kicker">Lesson 3.5</div><h2 class="lesson-heading">How are Q, K and V learned?</h2><p class="section-summary">Use PyTorch autograd to update attention projections from an objective.</p>
+<h3>From fixed toy matrices to trainable parameters</h3>
+<p>In the previous example we chose $W_Q$, $W_K$ and $W_V$ ourselves. A neural network initializes them, computes predictions, compares predictions with targets, and calculates gradients using the chain rule.</p>
+<p>We will build a tiny trainable attention module with <code>nn.Linear</code>. In PyTorch, the stored weight of <code>nn.Linear(d_in, d_out)</code> has shape $(d_{out},d_{in})$ and the forward operation multiplies inputs by its transpose.</p>
+<p>The simplified regression task below teaches one attention layer to match a fixed output. This is just an exercise in backpropagation, not language-model training.</p>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [10]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="10" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">TinyAttention</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">d</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">q</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">bias</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">k</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">bias</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">v</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">bias</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
+        <span class="n">q</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">q</span><span class="p">(</span><span class="n">x</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">k</span><span class="p">(</span><span class="n">x</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">v</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+        <span class="n">scores</span> <span class="o">=</span> <span class="n">q</span> <span class="o">@</span> <span class="n">k</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">q</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+        <span class="n">weights</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">softmax</span><span class="p">(</span><span class="n">scores</span><span class="p">,</span> <span class="n">dim</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">weights</span> <span class="o">@</span> <span class="n">v</span>
+
+<span class="n">tiny</span> <span class="o">=</span> <span class="n">TinyAttention</span><span class="p">(</span><span class="n">d</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span><span class="o">.</span><span class="n">unsqueeze</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">target</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([[[</span><span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">]]])</span>
+<span class="n">optimizer</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">SGD</span><span class="p">(</span><span class="n">tiny</span><span class="o">.</span><span class="n">parameters</span><span class="p">(),</span> <span class="n">lr</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span>
+
+<span class="n">before</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">p</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span><span class="o">.</span><span class="n">clone</span><span class="p">()</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">tiny</span><span class="o">.</span><span class="n">named_parameters</span><span class="p">()}</span>
+<span class="n">optimizer</span><span class="o">.</span><span class="n">zero_grad</span><span class="p">()</span>
+<span class="n">prediction</span> <span class="o">=</span> <span class="n">tiny</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<span class="n">loss</span> <span class="o">=</span> <span class="n">F</span><span class="o">.</span><span class="n">mse_loss</span><span class="p">(</span><span class="n">prediction</span><span class="p">,</span> <span class="n">target</span><span class="p">)</span>
+<span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Initial MSE:"</span><span class="p">,</span> <span class="n">loss</span><span class="o">.</span><span class="n">item</span><span class="p">())</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">tiny</span><span class="o">.</span><span class="n">named_parameters</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="s2">"gradient norm:"</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">grad</span><span class="o">.</span><span class="n">norm</span><span class="p">()</span><span class="o">.</span><span class="n">item</span><span class="p">())</span>
+<span class="n">optimizer</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">tiny</span><span class="o">.</span><span class="n">named_parameters</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="s2">"weight change:"</span><span class="p">,</span> <span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span> <span class="o">-</span> <span class="n">before</span><span class="p">[</span><span class="n">name</span><span class="p">])</span><span class="o">.</span><span class="n">norm</span><span class="p">()</span><span class="o">.</span><span class="n">item</span><span class="p">())</span>
+</pre></div>
+<textarea hidden id="code-10">class TinyAttention(nn.Module):
+    def __init__(self, d):
+        super().__init__()
+        self.q = nn.Linear(d, d, bias=False)
+        self.k = nn.Linear(d, d, bias=False)
+        self.v = nn.Linear(d, d, bias=False)
+
+    def forward(self, x):
+        q, k, v = self.q(x), self.k(x), self.v(x)
+        scores = q @ k.transpose(-2, -1) / math.sqrt(q.shape[-1])
+        weights = torch.softmax(scores, dim=-1)
+        return weights @ v
+
+tiny = TinyAttention(d=2)
+x = torch.tensor(X, dtype=torch.float32).unsqueeze(0)
+target = torch.tensor([[[0.9, 0.2], [0.1, 0.8], [0.5, 0.5]]])
+optimizer = torch.optim.SGD(tiny.parameters(), lr=0.2)
+
+before = {name: p.detach().clone() for name, p in tiny.named_parameters()}
+optimizer.zero_grad()
+prediction = tiny(x)
+loss = F.mse_loss(prediction, target)
+loss.backward()
+
+print(&quot;Initial MSE:&quot;, loss.item())
+for name, p in tiny.named_parameters():
+    print(name, &quot;gradient norm:&quot;, p.grad.norm().item())
+optimizer.step()
+for name, p in tiny.named_parameters():
+    print(name, &quot;weight change:&quot;, (p.detach() - before[name]).norm().item())</textarea></div>
+<h3>What happened behind those lines?</h3>
+<ul>
+<li><code>tiny(x)</code> runs the forward computation through all three projections, score matrix, softmax and value mixing.</li>
+<li><code>F.mse_loss</code> gives a scalar training objective for the toy task.</li>
+<li><code>loss.backward()</code> follows the computation graph backward, storing the gradient of this loss with respect to every trainable parameter.</li>
+<li><code>optimizer.step()</code> uses $W\leftarrow W-\eta\nabla_W L$ to update each projection.</li>
+</ul>
+<p>For example, the gradient reaching $W_Q$ passes through the score matrix and the softmax, while the gradient reaching $W_V$ passes directly through the weighted sum. These gradients are different because the parameters affect the output in different ways.</p>
+<p>Q, K and V are computed <strong>again</strong> on each forward pass. The learned parameters are $W_Q$, $W_K$, $W_V$, not a fixed query/key/value for every word.</p>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [11]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="11" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="n">history</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">150</span><span class="p">):</span>
+    <span class="n">optimizer</span><span class="o">.</span><span class="n">zero_grad</span><span class="p">()</span>
+    <span class="n">loss</span> <span class="o">=</span> <span class="n">F</span><span class="o">.</span><span class="n">mse_loss</span><span class="p">(</span><span class="n">tiny</span><span class="p">(</span><span class="n">x</span><span class="p">),</span> <span class="n">target</span><span class="p">)</span>
+    <span class="n">history</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">loss</span><span class="o">.</span><span class="n">item</span><span class="p">())</span>
+    <span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>
+    <span class="n">optimizer</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">history</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#236d5f"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">"Optimization step"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s2">"MSE"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Training the toy attention projections"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Final MSE:"</span><span class="p">,</span> <span class="n">history</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+</pre></div>
+<textarea hidden id="code-11">history = []
+for step in range(150):
+    optimizer.zero_grad()
+    loss = F.mse_loss(tiny(x), target)
+    history.append(loss.item())
+    loss.backward()
+    optimizer.step()
+
+plt.plot(history, color=&quot;#236d5f&quot;)
+plt.xlabel(&quot;Optimization step&quot;)
+plt.ylabel(&quot;MSE&quot;)
+plt.title(&quot;Training the toy attention projections&quot;)
+plt.show()
+print(&quot;Final MSE:&quot;, history[-1])</textarea></div>
+<p>Real Transformers learn these projections, embeddings and other parameters together using large-scale training objectives. Pretrained checkpoints save these learned parameter tensors. When we load DistilBERT, we do not start again from random attention matrices.</p>
+<p><strong>Try it:</strong> Change the target or learning rate. Inspect all three gradient norms and see whether the loss decreases. Which parameters are being reused for multiple positions?</p>
+<button class="complete-button" type="button" data-complete="learn-qkv"><span class="complete-box">✓</span><span>Mark lesson complete</span></button></section>
+<section class="lesson-section" id="transformer-block" data-title="Multi-head attention and Transformer blocks"><div class="section-kicker">Lesson 3.6</div><h2 class="lesson-heading">Multi-head attention and Transformer blocks</h2><p class="section-summary">Trace the tensor dimensions through a complete encoder layer.</p>
+<h3>Why multiple heads?</h3>
+<p>Instead of one attention calculation, a Transformer uses several heads in parallel. Each head projects features into a smaller representation space. Different heads may learn different useful interactions, but they do not have predefined roles such as grammar or sentiment.</p>
+<p>For hidden dimension $d=768$ and $h=12$ heads, each head has dimension $d_k=d_v=64$.</p>
+<div class="math-display">$$\operatorname{head}_i
+=\operatorname{softmax}\left(\frac{Q_iK_i^\top}{\sqrt{d_k}}\right)V_i$$</div>
+<div class="math-display">$$\operatorname{MultiHead}(X)
+=\operatorname{Concat}(\operatorname{head}_1,\ldots,\operatorname{head}_h)W_O$$</div>
+<p>The output projection $W_O$ mixes the concatenated head features.</p>
+<h3>Reshape the heads</h3>
+<p>A real implementation can use one large linear layer for each of Q, K, and V, then split the last dimension into heads. The following demonstrates the tensor layout using random numbers.</p>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [12]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="12" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="n">B</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">h</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">2</span>
+<span class="n">dk</span> <span class="o">=</span> <span class="n">d</span> <span class="o">//</span> <span class="n">h</span>
+<span class="n">q</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span>
+<span class="n">k</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span>
+<span class="n">v</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">split_heads</span><span class="p">(</span><span class="n">t</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">t</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">dk</span><span class="p">)</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+
+<span class="n">qh</span><span class="p">,</span> <span class="n">kh</span><span class="p">,</span> <span class="n">vh</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="n">split_heads</span><span class="p">,</span> <span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">))</span>
+<span class="n">scores</span> <span class="o">=</span> <span class="n">qh</span> <span class="o">@</span> <span class="n">kh</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">dk</span><span class="p">)</span>
+<span class="n">weights</span> <span class="o">=</span> <span class="n">scores</span><span class="o">.</span><span class="n">softmax</span><span class="p">(</span><span class="n">dim</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">head_outputs</span> <span class="o">=</span> <span class="n">weights</span> <span class="o">@</span> <span class="n">vh</span>
+<span class="n">combined</span> <span class="o">=</span> <span class="n">head_outputs</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span>
+<span class="n">output</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">d</span><span class="p">)(</span><span class="n">combined</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">t</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"Q"</span><span class="p">,</span> <span class="n">q</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Per-head Q"</span><span class="p">,</span> <span class="n">qh</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Scores"</span><span class="p">,</span> <span class="n">scores</span><span class="p">),</span>
+                <span class="p">(</span><span class="s2">"Per-head output"</span><span class="p">,</span> <span class="n">head_outputs</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Combined"</span><span class="p">,</span> <span class="n">combined</span><span class="p">),</span>
+                <span class="p">(</span><span class="s2">"After output projection"</span><span class="p">,</span> <span class="n">output</span><span class="p">)]:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">shape</span><span class="p">))</span>
+</pre></div>
+<textarea hidden id="code-12">B, T, d, h = 2, 5, 8, 2
+dk = d // h
+q = torch.randn(B, T, d)
+k = torch.randn(B, T, d)
+v = torch.randn(B, T, d)
+
+def split_heads(t):
+    return t.reshape(B, T, h, dk).transpose(1, 2)
+
+qh, kh, vh = map(split_heads, (q, k, v))
+scores = qh @ kh.transpose(-2, -1) / math.sqrt(dk)
+weights = scores.softmax(dim=-1)
+head_outputs = weights @ vh
+combined = head_outputs.transpose(1, 2).reshape(B, T, d)
+output = nn.Linear(d, d)(combined)
+
+for name, t in [(&quot;Q&quot;, q), (&quot;Per-head Q&quot;, qh), (&quot;Scores&quot;, scores),
+                (&quot;Per-head output&quot;, head_outputs), (&quot;Combined&quot;, combined),
+                (&quot;After output projection&quot;, output)]:
+    print(name, tuple(t.shape))</textarea></div>
+<p>For a batch of size $B$, sequence length $T$, hidden dimension $d$, and $h$ heads:</p>
+<ul>
+<li>Q, K, V before splitting: $(B,T,d)$.</li>
+<li>Each projected tensor after splitting: $(B,h,T,d_k)$.</li>
+<li>All attention weights: $(B,h,T,T)$.</li>
+<li>Concatenated output: $(B,T,d)$.</li>
+</ul>
+<p>The $T\times T$ score matrix explains why standard attention computation grows quadratically with sequence length.</p>
+<h3>A Transformer layer has more than attention</h3>
+<p>DistilBERT&#x27;s encoder layers combine multi-head self-attention with a position-wise feed-forward network (FFN), residual connections, dropout and layer normalization.</p>
+<p>Conceptually (omitting dropout for clarity):</p>
+<div class="math-display">$$U=\operatorname{LayerNorm}(X+\operatorname{MultiHead}(X))$$</div>
+<div class="math-display">$$\operatorname{FFN}(U)=\operatorname{GELU}(UW_1+b_1)W_2+b_2$$</div>
+<div class="math-display">$$Y=\operatorname{LayerNorm}(U+\operatorname{FFN}(U))$$</div>
+<ul>
+<li><strong>Residual connections:</strong> Add the layer input back to the transformed output, improving information and gradient flow.</li>
+<li><strong>Layer normalization:</strong> Rescale features within a token vector using its mean and variance, with learned scale and shift.</li>
+<li><strong>FFN:</strong> Apply a nonlinear MLP to each token separately, with shared weights for every position. Attention mixes information across positions; the FFN transforms features within each position.</li>
+</ul>
+<p>Both input and output have shape $(B,T,d)$, allowing multiple layers to be stacked. DistilBERT has six encoder layers. Other Transformer families may arrange normalization and residuals differently.</p>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [13]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="13" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="c1"># Inspect the actual pretrained model rather than assuming shapes.</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">config</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Selected first-layer parameter shapes:"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">model</span><span class="o">.</span><span class="n">named_parameters</span><span class="p">():</span>
+    <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"transformer.layer.0."</span><span class="p">)</span> <span class="ow">and</span> <span class="p">(</span><span class="s2">"weight"</span> <span class="ow">in</span> <span class="n">name</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">shape</span><span class="p">))</span>
+</pre></div>
+<textarea hidden id="code-13"># Inspect the actual pretrained model rather than assuming shapes.
+print(model.config)
+print(&quot;Selected first-layer parameter shapes:&quot;)
+for name, p in model.named_parameters():
+    if name.startswith(&quot;transformer.layer.0.&quot;) and (&quot;weight&quot; in name):
+        print(name, tuple(p.shape))</textarea></div>
+<p>Look for <code>q_lin</code>, <code>k_lin</code>, <code>v_lin</code>, the attention output projection, layer normalization and the FFN&#x27;s two linear layers. The pretrained model&#x27;s architecture defines the shape of each stored parameter.</p>
+<button class="complete-button" type="button" data-complete="transformer-block"><span class="complete-box">✓</span><span>Mark lesson complete</span></button></section>
+<section class="lesson-section" id="pretrained" data-title="Inside a pretrained forward pass"><div class="section-kicker">Lesson 3.7</div><h2 class="lesson-heading">Inside a pretrained forward pass</h2><p class="section-summary">Inspect contextual embeddings, real attention maps and sentence representations.</p>
+<h3>Run DistilBERT on harmless inputs</h3>
+<p>We already loaded a pretrained encoder. Move every tensor to the same device as the model. Use evaluation mode and <code>torch.no_grad()</code> because we are not updating parameters. Request hidden states and attention matrices so we can inspect them.</p>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [14]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="14" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="n">model</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>
+<span class="n">inputs</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">t</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">device</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">batch</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+<span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
+    <span class="n">outputs</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span>
+        <span class="o">**</span><span class="n">inputs</span><span class="p">,</span> <span class="n">output_hidden_states</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">output_attentions</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">return_dict</span><span class="o">=</span><span class="kc">True</span>
+    <span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Input IDs:"</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">inputs</span><span class="p">[</span><span class="s2">"input_ids"</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Final hidden states:"</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">outputs</span><span class="o">.</span><span class="n">last_hidden_state</span><span class="o">.</span><span class="n">shape</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Hidden state tensors:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">outputs</span><span class="o">.</span><span class="n">hidden_states</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Attention tensors:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">outputs</span><span class="o">.</span><span class="n">attentions</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"First layer attention:"</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">outputs</span><span class="o">.</span><span class="n">attentions</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span><span class="p">))</span>
+<span class="k">assert</span> <span class="n">outputs</span><span class="o">.</span><span class="n">last_hidden_state</span><span class="o">.</span><span class="n">shape</span><span class="p">[:</span><span class="mi">2</span><span class="p">]</span> <span class="o">==</span> <span class="n">inputs</span><span class="p">[</span><span class="s2">"input_ids"</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">outputs</span><span class="o">.</span><span class="n">attentions</span><span class="p">)</span> <span class="o">==</span> <span class="n">model</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">n_layers</span>
+</pre></div>
+<textarea hidden id="code-14">model.eval()
+inputs = {name: t.to(device) for name, t in batch.items()}
+with torch.no_grad():
+    outputs = model(
+        **inputs, output_hidden_states=True,
+        output_attentions=True, return_dict=True
+    )
+
+print(&quot;Input IDs:&quot;, tuple(inputs[&quot;input_ids&quot;].shape))
+print(&quot;Final hidden states:&quot;, tuple(outputs.last_hidden_state.shape))
+print(&quot;Hidden state tensors:&quot;, len(outputs.hidden_states))
+print(&quot;Attention tensors:&quot;, len(outputs.attentions))
+print(&quot;First layer attention:&quot;, tuple(outputs.attentions[0].shape))
+assert outputs.last_hidden_state.shape[:2] == inputs[&quot;input_ids&quot;].shape
+assert len(outputs.attentions) == model.config.n_layers</textarea></div>
+<p>The hidden-state tuple contains the embedding output followed by the output of each encoder layer. The attention tuple contains one matrix per layer, with all heads and batch examples.</p>
+<h3>Inspect an actual attention map</h3>
+<p>We plot one head from the first layer for the first input. Real tokens are retained; padding is removed only for visualization. Compare different heads and layers.</p>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [15]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="15" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="n">layer</span><span class="p">,</span> <span class="n">head</span><span class="p">,</span> <span class="n">example</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span>
+<span class="n">valid_positions</span> <span class="o">=</span> <span class="n">inputs</span><span class="p">[</span><span class="s2">"attention_mask"</span><span class="p">][</span><span class="n">example</span><span class="p">]</span><span class="o">.</span><span class="n">bool</span><span class="p">()</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span>
+<span class="n">labels</span> <span class="o">=</span> <span class="n">tokenizer</span><span class="o">.</span><span class="n">convert_ids_to_tokens</span><span class="p">(</span>
+    <span class="n">inputs</span><span class="p">[</span><span class="s2">"input_ids"</span><span class="p">][</span><span class="n">example</span><span class="p">]</span><span class="o">.</span><span class="n">cpu</span><span class="p">()[</span><span class="n">valid_positions</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="p">)</span>
+<span class="n">attention</span> <span class="o">=</span> <span class="n">outputs</span><span class="o">.</span><span class="n">attentions</span><span class="p">[</span><span class="n">layer</span><span class="p">][</span><span class="n">example</span><span class="p">,</span> <span class="n">head</span><span class="p">]</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span>
+<span class="n">attention</span> <span class="o">=</span> <span class="n">attention</span><span class="p">[</span><span class="n">valid_positions</span><span class="p">][:,</span> <span class="n">valid_positions</span><span class="p">]</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
+<span class="n">im</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">attention</span><span class="p">,</span> <span class="n">vmin</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"Greens"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xticks</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">labels</span><span class="p">)),</span> <span class="n">labels</span><span class="p">,</span> <span class="n">rotation</span><span class="o">=</span><span class="mi">45</span><span class="p">,</span> <span class="n">ha</span><span class="o">=</span><span class="s2">"right"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_yticks</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">labels</span><span class="p">)),</span> <span class="n">labels</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Key position"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Query position"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Layer </span><span class="si">{</span><span class="n">layer</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">, head </span><span class="si">{</span><span class="n">head</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">im</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+<textarea hidden id="code-15">layer, head, example = 0, 0, 0
+valid_positions = inputs[&quot;attention_mask&quot;][example].bool().cpu()
+labels = tokenizer.convert_ids_to_tokens(
+    inputs[&quot;input_ids&quot;][example].cpu()[valid_positions].tolist()
+)
+attention = outputs.attentions[layer][example, head].cpu()
+attention = attention[valid_positions][:, valid_positions]
+
+fig, ax = plt.subplots(figsize=(6, 5))
+im = ax.imshow(attention, vmin=0, vmax=1, cmap=&quot;Greens&quot;)
+ax.set_xticks(range(len(labels)), labels, rotation=45, ha=&quot;right&quot;)
+ax.set_yticks(range(len(labels)), labels)
+ax.set_xlabel(&quot;Key position&quot;)
+ax.set_ylabel(&quot;Query position&quot;)
+ax.set_title(f&quot;Layer {layer + 1}, head {head + 1}&quot;)
+fig.colorbar(im, ax=ax)
+plt.tight_layout()
+plt.show()</textarea></div>
+<p>Attention is an internal weighting mechanism. A high attention weight does not by itself prove that a specific token caused a prediction. Explanation and robustness require separate experiments.</p>
+<h3>Does the meaning of a word depend on context?</h3>
+<p>Compare the same token &quot;bank&quot; in two different contexts, placing it at the same token position. The embedding lookup and position are the same; the surrounding tokens differ.</p>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [16]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="16" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="n">contexts</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"The bank holds money."</span><span class="p">,</span> <span class="s2">"The bank borders a river."</span><span class="p">]</span>
+<span class="n">context_batch</span> <span class="o">=</span> <span class="n">tokenizer</span><span class="p">(</span>
+    <span class="n">contexts</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">return_tensors</span><span class="o">=</span><span class="s2">"pt"</span>
+<span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">device</span><span class="p">)</span>
+
+<span class="n">bank_id</span> <span class="o">=</span> <span class="n">tokenizer</span><span class="o">.</span><span class="n">convert_tokens_to_ids</span><span class="p">(</span><span class="s2">"bank"</span><span class="p">)</span>
+<span class="n">positions</span> <span class="o">=</span> <span class="p">(</span><span class="n">context_batch</span><span class="p">[</span><span class="s2">"input_ids"</span><span class="p">]</span> <span class="o">==</span> <span class="n">bank_id</span><span class="p">)</span><span class="o">.</span><span class="n">nonzero</span><span class="p">()</span>
+<span class="k">assert</span> <span class="n">positions</span><span class="o">.</span><span class="n">shape</span> <span class="o">==</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">positions</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="n">positions</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
+
+<span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
+    <span class="n">context_outputs</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="o">**</span><span class="n">context_batch</span><span class="p">,</span> <span class="n">output_hidden_states</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">layer_number</span><span class="p">,</span> <span class="n">hidden</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">context_outputs</span><span class="o">.</span><span class="n">hidden_states</span><span class="p">):</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="n">hidden</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">positions</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]]</span>
+    <span class="n">b</span> <span class="o">=</span> <span class="n">hidden</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="n">positions</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]]</span>
+    <span class="n">similarity</span> <span class="o">=</span> <span class="n">F</span><span class="o">.</span><span class="n">cosine_similarity</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">dim</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">item</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Layer </span><span class="si">{</span><span class="n">layer_number</span><span class="si">}</span><span class="s2">: cosine = </span><span class="si">{</span><span class="n">similarity</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+<textarea hidden id="code-16">contexts = [&quot;The bank holds money.&quot;, &quot;The bank borders a river.&quot;]
+context_batch = tokenizer(
+    contexts, padding=True, return_tensors=&quot;pt&quot;
+).to(device)
+
+bank_id = tokenizer.convert_tokens_to_ids(&quot;bank&quot;)
+positions = (context_batch[&quot;input_ids&quot;] == bank_id).nonzero()
+assert positions.shape == (2, 2)
+assert positions[0, 1] == positions[1, 1]
+
+with torch.no_grad():
+    context_outputs = model(**context_batch, output_hidden_states=True)
+
+for layer_number, hidden in enumerate(context_outputs.hidden_states):
+    a = hidden[0, positions[0, 1]]
+    b = hidden[1, positions[1, 1]]
+    similarity = F.cosine_similarity(a, b, dim=0).item()
+    print(f&quot;Layer {layer_number}: cosine = {similarity:.4f}&quot;)</textarea></div>
+<p>The initial similarity should be near 1 because token ID and position match in evaluation mode. Later layers have the opportunity to produce different representations. The exact similarity values are measured when you run the model, not given in advance.</p>
+<h3>From token representations to one document vector</h3>
+<p>To perform prompt-level classification, we need a fixed-size representation for the entire prompt. Two common strategies are the first special token vector and masked mean pooling.</p>
+<p>For hidden states $H\in\mathbb{R}^{B\times T\times d}$ and mask $m_{it}\in\{0,1\}$, masked mean pooling is</p>
+<div class="math-display">$$r_i=\frac{\sum_{t=1}^{T}m_{it}H_{it}}{\sum_{t=1}^{T}m_{it}}
+\in\mathbb{R}^{d}$$</div>
+<p>This version includes valid special tokens but excludes padding. The first-token vector is another option; neither is guaranteed to be the best representation for a new task.</p>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [17]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="17" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="n">hidden</span> <span class="o">=</span> <span class="n">outputs</span><span class="o">.</span><span class="n">last_hidden_state</span>
+<span class="n">mask</span> <span class="o">=</span> <span class="n">inputs</span><span class="p">[</span><span class="s2">"attention_mask"</span><span class="p">]</span><span class="o">.</span><span class="n">unsqueeze</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">hidden</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span>
+<span class="n">pooled</span> <span class="o">=</span> <span class="p">(</span><span class="n">hidden</span> <span class="o">*</span> <span class="n">mask</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">dim</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="n">mask</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">dim</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">clamp_min</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">cls_vectors</span> <span class="o">=</span> <span class="n">hidden</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">,</span> <span class="p">:]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Token representations:"</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">hidden</span><span class="o">.</span><span class="n">shape</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Masked means:"</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">pooled</span><span class="o">.</span><span class="n">shape</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"First-token vectors:"</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">cls_vectors</span><span class="o">.</span><span class="n">shape</span><span class="p">))</span>
+<span class="k">assert</span> <span class="n">pooled</span><span class="o">.</span><span class="n">shape</span> <span class="o">==</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">texts</span><span class="p">),</span> <span class="n">model</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">dim</span><span class="p">)</span>
+</pre></div>
+<textarea hidden id="code-17">hidden = outputs.last_hidden_state
+mask = inputs[&quot;attention_mask&quot;].unsqueeze(-1).to(hidden.dtype)
+pooled = (hidden * mask).sum(dim=1) / mask.sum(dim=1).clamp_min(1)
+cls_vectors = hidden[:, 0, :]
+print(&quot;Token representations:&quot;, tuple(hidden.shape))
+print(&quot;Masked means:&quot;, tuple(pooled.shape))
+print(&quot;First-token vectors:&quot;, tuple(cls_vectors.shape))
+assert pooled.shape == (len(texts), model.config.dim)</textarea></div>
+<h3>Connect back to logistic regression</h3>
+<p>The last step of our eventual safety classifier can be a linear layer applied to a document representation $r$:</p>
+<div class="math-display">$$z=w^\top r+b,\qquad p=\sigma(z)$$</div>
+<p>This is the same sigmoid and binary cross-entropy setup you learned in Module 2. The main improvement we want to test is whether learned contextual features outperform sparse TF-IDF features.</p>
+<p>Another common implementation uses two output logits with softmax and cross-entropy; we will distinguish these approaches in Module 4.</p>
+<p><strong>Important:</strong> Base DistilBERT does not contain a learned safety head. Random classifier weights would produce arbitrary scores. We must train a classifier on labeled data before interpreting scores as estimated safety probabilities.</p>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [18]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="18" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="c1"># Demonstrate the output shape ONLY with an untrained head.</span>
+<span class="n">head</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">dim</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">device</span><span class="p">)</span>
+<span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
+    <span class="n">demo_logits</span> <span class="o">=</span> <span class="n">head</span><span class="p">(</span><span class="n">pooled</span><span class="p">)</span><span class="o">.</span><span class="n">squeeze</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">demo_scores</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">sigmoid</span><span class="p">(</span><span class="n">demo_logits</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Logits shape:"</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">demo_logits</span><span class="o">.</span><span class="n">shape</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Scores shape:"</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">demo_scores</span><span class="o">.</span><span class="n">shape</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"These are untrained demonstration scores, not safety predictions."</span><span class="p">)</span>
+</pre></div>
+<textarea hidden id="code-18"># Demonstrate the output shape ONLY with an untrained head.
+head = nn.Linear(model.config.dim, 1).to(device)
+with torch.no_grad():
+    demo_logits = head(pooled).squeeze(-1)
+    demo_scores = torch.sigmoid(demo_logits)
+print(&quot;Logits shape:&quot;, tuple(demo_logits.shape))
+print(&quot;Scores shape:&quot;, tuple(demo_scores.shape))
+print(&quot;These are untrained demonstration scores, not safety predictions.&quot;)</textarea></div>
+<button class="complete-button" type="button" data-complete="pretrained"><span class="complete-box">✓</span><span>Mark lesson complete</span></button></section>
+<section class="lesson-section" id="practice" data-title="Exercises and research checkpoint"><div class="section-kicker">Lesson 3.8</div><h2 class="lesson-heading">Exercises and research checkpoint</h2><p class="section-summary">Explain the model independently and plan the next controlled experiment.</p>
+<h3>Try these before moving on</h3>
+<ol>
+<li>Tokenize a new sentence with a rare word. Identify its subword pieces, special tokens, padding and integer IDs. Explain why IDs are not embeddings.</li>
+<li>Calculate the first attention row of the toy example by hand. Verify your result against NumPy. Change one entry of $W_Q$ and observe how the attention matrix changes.</li>
+<li>Explain how a loss gradient reaches the query projection. What is stored in each parameter&#x27;s <code>grad</code> attribute? Why is <code>optimizer.zero_grad()</code> needed?</li>
+<li>Change the number of heads in the tensor-shape exercise from 2 to 4. What changes and what stays the same? Try a head count that does not divide $d$.</li>
+<li>Inspect another head and layer of the pretrained model. Compare the attention maps without claiming that attention proves the reason for a prediction.</li>
+<li>Compare the contextual representations of &quot;light&quot; in &quot;The light is bright&quot; and &quot;The light bag is easy to carry&quot;. Record how cosine similarity changes across layers.</li>
+<li>Explain what is missing before our pretrained encoder can classify an Aegis prompt.</li>
+</ol>
+<h3>Deliverable</h3>
+<p>Record the model identifier, library versions, tokenization example, tensor shapes, verified toy attention matrix, loss curve and two contextual embedding observations. Include your own explanations, not just screenshots of code. Do not report safety metrics for an untrained head.</p>
+<h3>Research question for Module 4</h3>
+<p>Train a binary prompt safety classifier on Aegis using contextual representations. Compare it against Module 2 on the same cleaned validation examples, with identical target encoding and clearly documented training budget. Keep the test set locked. Later, compare full fine-tuning to LoRA and examine the false-positive/false-negative tradeoff.</p>
+<h3>References</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener">Vaswani et al., Attention Is All You Need</a></li>
+<li><a href="https://arxiv.org/abs/1910.01108" target="_blank" rel="noopener">Sanh et al., DistilBERT</a></li>
+<li><a href="https://huggingface.co/distilbert/distilbert-base-uncased" target="_blank" rel="noopener">Hugging Face DistilBERT model card</a></li>
+<li><a href="https://huggingface.co/docs/transformers/model_doc/distilbert" target="_blank" rel="noopener">Hugging Face DistilBERT documentation</a></li>
+<li><a href="https://docs.pytorch.org/docs/stable/generated/torch.nn.Embedding.html" target="_blank" rel="noopener">PyTorch Embedding documentation</a></li>
+<li><a href="https://docs.pytorch.org/tutorials/beginner/basics/autogradqs_tutorial.html" target="_blank" rel="noopener">PyTorch Autograd tutorial</a></li>
+</ul>
+<button class="complete-button" type="button" data-complete="practice"><span class="complete-box">✓</span><span>Mark lesson complete</span></button></section><nav class="module-transition" aria-label="Previous module"><a href="baseline.html"><small>Previous module</small><strong>2 · Statistical ML baseline</strong></a></nav>
+<footer class="footer">Beyond the Black Box · An independent learning and research project. Not affiliated with NVIDIA, PyTorch or Google Colab.</footer>
+</main>
+<aside class="rightbar"><div class="rightbar-title">On this page</div><nav class="outline" aria-label="Page contents"><a href="#why-transformer" data-outline="why-transformer">Why a Transformer?</a><a href="#tokenization" data-outline="tokenization">Tokenization and batch shapes</a><a href="#embeddings" data-outline="embeddings">Embeddings and position</a><a href="#attention" data-outline="attention">Self-attention from first principles</a><a href="#learn-qkv" data-outline="learn-qkv">How are Q, K and V learned?</a><a href="#transformer-block" data-outline="transformer-block">Multi-head attention and Transformer blocks</a><a href="#pretrained" data-outline="pretrained">Inside a pretrained forward pass</a><a href="#practice" data-outline="practice">Exercises and research checkpoint</a></nav><div class="rightbar-note">Run the notebook locally or with Colab. Code outputs are computed when you run the cells.<a href="notebooks/03_inside_the_transformer.ipynb" download>Download .ipynb</a></div></aside>
+</div>
+<script>
+const sections = [...document.querySelectorAll('.lesson-section')];
+const navLinks = [...document.querySelectorAll('[data-section]')];
+const outlineLinks = [...document.querySelectorAll('[data-outline]')];
+const key = 'btbb-lab01-module3-completed-v1';
+let completed = new Set();
+try { const stored = JSON.parse(localStorage.getItem(key)||'[]'); if(Array.isArray(stored)) completed = new Set(stored.filter(id=>sections.some(s=>s.id===id))); } catch {}
+function updateProgress(){
+  document.querySelectorAll('[data-complete]').forEach(b=>{
+    const done=completed.has(b.dataset.complete);
+    b.classList.toggle('done',done); b.setAttribute('aria-pressed',String(done));
+    b.querySelector('span:last-child').textContent=done?'Lesson completed':'Mark lesson complete';
+  });
+  navLinks.forEach(a=>a.classList.toggle('done',completed.has(a.dataset.section)));
+  document.querySelector('#progress-count').textContent=completed.size+'/'+sections.length;
+  document.querySelector('#progress-fill').style.width=(completed.size/sections.length*100)+'%';
+  try {localStorage.setItem(key,JSON.stringify([...completed]));} catch {}
+}
+document.querySelectorAll('[data-complete]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.complete;completed.has(id)?completed.delete(id):completed.add(id);updateProgress();}));
+updateProgress();
+function setActive(id){navLinks.forEach(a=>{let current=a.dataset.section===id;a.classList.toggle('active',current);if(current)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});outlineLinks.forEach(a=>a.classList.toggle('active',a.dataset.outline===id));}
+function trackSection(){let active=sections[0].id;for(const s of sections){if(s.getBoundingClientRect().top<=140)active=s.id;else break;}setActive(active);}
+window.addEventListener('scroll',trackSection,{passive:true});trackSection();
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{const source=document.getElementById('code-'+b.dataset.copy).value;try{await navigator.clipboard.writeText(source);}catch{const ta=document.createElement('textarea');ta.value=source;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();}b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1200);}));
+const sidebar=document.querySelector('#sidebar'), overlay=document.querySelector('#overlay'), menuBtn=document.querySelector('#menu-btn');
+function menu(open){sidebar.classList.toggle('open',open);overlay.classList.toggle('open',open);menuBtn.setAttribute('aria-expanded',open);}
+menuBtn.addEventListener('click',()=>menu(!sidebar.classList.contains('open')));overlay.addEventListener('click',()=>menu(false));navLinks.forEach(a=>a.addEventListener('click',()=>menu(false)));
+const search=document.querySelector('#search'), results=document.querySelector('#search-results'), wrap=document.querySelector('#search-wrap');
+function renderSearch(){let q=search.value.trim().toLowerCase();results.replaceChildren();const found=sections.filter(s=>!q||s.innerText.toLowerCase().includes(q));for(const s of found){const a=document.createElement('a');a.href='#'+s.id;a.textContent=s.dataset.title;a.addEventListener('click',()=>{results.hidden=true;wrap.classList.remove('open');search.value='';search.blur();menu(false);});results.appendChild(a);}if(!found.length){const p=document.createElement('p');p.textContent='No matching lessons.';results.appendChild(p);}results.hidden=false;}
+document.querySelector('#search-box').addEventListener('click',()=>{wrap.classList.add('open');search.focus();renderSearch();});
+search.addEventListener('input',renderSearch);search.addEventListener('focus',renderSearch);
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();wrap.classList.add('open');search.focus();renderSearch();}if(e.key==='Escape'){results.hidden=true;wrap.classList.remove('open');search.blur();menu(false);}});
+document.addEventListener('click',e=>{if(!wrap.contains(e.target)){results.hidden=true;wrap.classList.remove('open');}});
+</script>
+</body>
+</html>
