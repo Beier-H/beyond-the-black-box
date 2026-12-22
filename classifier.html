@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Train DistilBERT from cross-entropy to frozen and full fine-tuning.">
+<title>Train a safety classifier | Beyond the Black Box</title>
+<style>
+:root{--bg:#fbfcfc;--paper:#fff;--ink:#172c2c;--muted:#657575;--line:#e1e8e6;--accent:#236d5f;--accent-dark:#164c42;--tint:#edf6f2;--code:#f6f8f7;--header:66px;--sidebar:270px;--right:214px}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:calc(var(--header) + 25px)}body{margin:0;color:var(--ink);background:var(--paper);font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:16px;line-height:1.65}button,input{font:inherit}button,a{-webkit-tap-highlight-color:transparent}a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #83bcab;outline-offset:3px}button:disabled{cursor:default;opacity:.65}.site-header{height:var(--header);position:sticky;top:0;display:flex;align-items:center;gap:26px;padding:0 28px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.98);z-index:30}.brand{display:flex;align-items:center;gap:11px;color:var(--ink);font-weight:750;letter-spacing:-.035em;white-space:nowrap;font-size:19px}.brand:hover{text-decoration:none}.brand-mark{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:#1f6859;position:relative;overflow:hidden}.brand-mark::before{content:"";width:15px;height:15px;border:1.5px solid #fff;transform:rotate(-30deg);border-radius:3px}.brand-mark::after{content:"";position:absolute;width:9px;height:9px;background:#e4b55c;border-radius:2px;transform:rotate(-30deg);left:15px;top:6px}.top-middle{display:flex;align-items:center;gap:18px;font-size:14px;font-weight:600;color:var(--muted)}.top-middle a{color:var(--muted)}.top-middle a.active{color:var(--accent-dark);position:relative}.top-middle a.active::after{position:absolute;content:"";height:2px;left:0;right:0;bottom:-22px;background:var(--accent)}.search-wrap{margin-left:auto;position:relative;width:min(290px,30vw)}.search-box{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:#f8faf9}.search-icon{display:inline-block;border:1.7px solid var(--muted);width:13px;height:13px;border-radius:50%;position:relative;flex:none;margin-right:2px}.search-icon:after{content:"";position:absolute;width:6px;height:1.7px;background:var(--muted);bottom:-3px;right:-4px;transform:rotate(45deg)}.search-box input{border:0;outline:none;background:transparent;min-width:0;width:100%;font-size:14px}.search-box input:focus{outline:none}.key{font-size:11px;border:1px solid #d7e1de;border-radius:4px;padding:0 5px;color:var(--muted);white-space:nowrap}.search-results{position:absolute;top:46px;right:0;left:0;border-radius:8px;border:1px solid var(--line);box-shadow:0 10px 30px #142e2c16;background:white;padding:5px;max-height:350px;overflow:auto}.search-results[hidden]{display:none}.search-results a{display:block;font-size:14px;padding:10px;border-radius:4px}.search-results a:hover{background:var(--tint);text-decoration:none}.search-results p{margin:8px;font-size:14px;color:var(--muted)}.menu-button{display:none;border:1px solid var(--line);background:white;border-radius:6px;padding:6px 10px;font-size:20px;line-height:1.2}
+.layout{display:grid;grid-template-columns:var(--sidebar) minmax(0,1fr) var(--right);max-width:1580px;margin:0 auto}.sidebar{height:calc(100vh - var(--header));position:sticky;top:var(--header);border-right:1px solid var(--line);padding:26px 18px;overflow:auto;background:#fbfcfc}.sidebar-label{color:var(--muted);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;margin:0 8px 8px}.lab-title{font-size:17px;line-height:1.4;font-weight:750;letter-spacing:-.02em;padding:0 8px 20px}.sidebar-module{margin:8px 8px 9px;font-size:14px;font-weight:750;line-height:1.4;color:var(--accent-dark)}.lesson-link{display:flex;gap:8px;color:#455a58;border-radius:5px;padding:9px 8px 9px 10px;font-size:14px;line-height:1.45;border-left:3px solid transparent;margin:2px 0;align-items:flex-start}.lesson-link:hover{background:#f0f5f2;text-decoration:none}.lesson-link.active{color:var(--accent-dark);background:#e8f3ee;font-weight:650;border-left-color:var(--accent)}.lesson-number{color:#6c817b;font-size:12px;min-width:22px;padding-top:1px}.check-mark{margin-left:auto;color:var(--accent);font-size:13px}.lesson-link.done .check-mark:after{content:"✓"}.upcoming{margin-top:23px;padding-top:17px;border-top:1px solid var(--line)}.future{font-size:14px;color:#72807f;line-height:1.35;padding:8px 8px}.future small{display:block;color:#9aabaa;font-size:12px;margin-top:4px}.sidebar-foot{border-top:1px solid var(--line);padding:16px 8px 0;margin-top:20px}.progress-title{display:flex;justify-content:space-between;gap:6px;font-size:13px;font-weight:650}.progress-track{height:5px;background:#e4ece8;border-radius:6px;overflow:hidden;margin:8px 0}.progress-fill{background:#408775;height:100%;width:0;transition:width .2s}.progress-caption{font-size:12px;color:var(--muted)}
+main{min-width:0;padding:37px clamp(26px,4vw,62px) 80px;max-width:950px;width:100%;justify-self:center}.breadcrumb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--muted);margin-bottom:23px}.breadcrumb a{color:var(--muted)}.breadcrumb .slash{color:#b1bfba}.eyebrow{font-size:12px;color:var(--accent);font-weight:750;text-transform:uppercase;letter-spacing:.1em;margin-bottom:9px}h1{font-size:clamp(33px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;margin:0 0 15px;font-weight:760;color:#142e2b}.lead{font-size:18px;line-height:1.6;color:#536866;margin:0 0 20px;max-width:650px}.meta{display:flex;flex-wrap:wrap;gap:9px 18px;font-size:13px;color:#526963;font-weight:550;margin-bottom:22px}.meta span{display:flex;gap:7px;align-items:center}.meta span:before{content:"";width:6px;height:6px;border-radius:50%;background:#71a795}.action-strip{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:0 0 11px}.action{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:700;padding:9px 13px;border-radius:7px;line-height:1.4;border:1px solid #cfdfd8;color:var(--accent-dark);background:white;min-height:40px}.action:hover{background:#f0f6f3;text-decoration:none}.primary{color:white;background:#236d5f;border-color:#236d5f}.primary:hover{background:#194f44}.colab-symbol{font-weight:800;color:#f4b941;font-size:18px;line-height:1}.download-symbol{font-weight:800;font-size:17px;line-height:1}.action-hint{font-size:13px;margin:0 0 26px;color:var(--muted);max-width:650px}.callout{background:#f0f7f3;border:1px solid #d9e9e1;border-left:3px solid #4a937d;padding:15px 19px;margin:24px 0;border-radius:6px}.callout strong{font-size:14px;display:block;color:var(--accent-dark);margin:0 0 3px}.callout p{font-size:15px;margin:0 0 4px}.callout ul{font-size:14px;margin:8px 0 0;padding-left:21px}.flow{display:grid;grid-template-columns:1fr 26px 1fr 26px 1fr;align-items:center;margin:26px 0 7px;gap:3px}.flow-node{padding:14px 10px;border:1px solid var(--line);background:#fafcfa;border-radius:7px;min-height:80px;display:flex;flex-direction:column;justify-content:center;text-align:center;line-height:1.4}.flow-node b{font-size:14px}.flow-node span{font-size:12px;color:var(--muted);margin-top:5px}.flow-node.active{border-color:#9bc5b5;background:#eaf4ee}.flow-arrow{text-align:center;color:#77958a;font-weight:700;font-size:18px}.figure-caption{font-size:12px;color:var(--muted);margin:0 0 27px}
+.lesson-section{scroll-margin-top:calc(var(--header) + 18px);border-top:1px solid var(--line);padding-top:31px;margin-top:32px}.section-kicker{font-size:12px;font-weight:720;color:var(--accent);text-transform:uppercase;letter-spacing:.075em;margin-bottom:4px}.lesson-heading{font-size:28px;line-height:1.28;font-weight:750;letter-spacing:-.032em;margin:0 0 8px}.section-summary{font-size:16px;margin:0 0 25px;color:#5c716c}.lesson-section h2:not(.lesson-heading){font-size:22px;letter-spacing:-.025em;margin:24px 0 9px;line-height:1.4}.lesson-section h3{font-size:17px;margin:22px 0 6px;letter-spacing:-.015em}.lesson-section p{margin:10px 0 14px;line-height:1.75}.lesson-section ul,.lesson-section ol{padding-left:23px;margin:12px 0 18px}.lesson-section li{padding-left:3px;margin:6px 0}.lesson-section strong{font-weight:720}.notebook-cell{border:1px solid #dfe7e2;border-radius:8px;overflow:hidden;margin:16px 0 22px}.cell-toolbar{display:flex;align-items:center;justify-content:space-between;background:#f0f4f2;border-bottom:1px solid #dfe7e2;padding:6px 12px}.cell-n{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#416d60;margin-right:8px}.cell-lang{font-size:12px;color:var(--muted)}.copy-button{font-size:12px;font-weight:600;border:1px solid #d6e1db;border-radius:5px;padding:3px 9px;color:#38675a;background:#fff}.copy-button:hover{background:var(--tint)}.highlight{overflow-x:auto;background:var(--code)!important}.highlight pre{font:13px/1.7 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;margin:0;padding:15px 18px;tab-size:4}.complete-button{display:inline-flex;align-items:center;gap:9px;margin:12px 0 3px;border:1px solid #bdcec6;border-radius:6px;padding:8px 12px;background:white;color:var(--accent-dark);font-weight:600;font-size:14px}.complete-button:hover{background:var(--tint)}.complete-box{display:grid;place-items:center;color:transparent;border:1px solid #aac5b8;border-radius:4px;width:18px;height:18px;font-size:12px}.complete-button.done{background:#edf6f0;border-color:#a6c9b9}.complete-button.done .complete-box{color:white;background:var(--accent);border-color:var(--accent)}.footer{border-top:1px solid var(--line);margin-top:43px;padding:23px 0 0;font-size:13px;color:var(--muted)}
+.rightbar{position:sticky;top:var(--header);height:calc(100vh - var(--header));padding:41px 20px 16px 7px;overflow:auto}.rightbar-title{font-weight:720;font-size:13px;color:var(--ink);margin:0 0 11px}.outline a{display:block;border-left:1px solid var(--line);padding:7px 0 7px 11px;color:#697d78;font-size:13px;line-height:1.4}.outline a.active{border-left:2px solid #327d6b;color:var(--accent-dark);font-weight:700;padding-left:10px}.rightbar-note{margin-top:25px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}.rightbar-note a{display:block;margin-top:8px;font-size:13px;font-weight:600}.overlay{display:none}.mobile-search{display:none}
+.module-link{display:block;margin:8px 8px 9px;padding:8px 0;font-size:14px;line-height:1.4;font-weight:700;color:var(--accent-dark)}.module-link:hover{color:var(--accent);text-decoration:underline}.module-transition{margin-top:30px}.module-transition a{display:block;border:1px solid var(--line);border-radius:8px;padding:15px 20px;background:#fafcfa}.module-transition a:hover{background:var(--tint);text-decoration:none}.module-transition small{display:block;font-size:12px;color:var(--muted)}.module-transition strong{font-size:16px}.lesson-section p code{background:#eef3f0;padding:2px 4px;border-radius:4px;font-size:.9em}pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.highlight .hll { background-color: #ffffcc }
+.highlight { background: #f8f8f8; }
+.highlight .c { color: #3D7B7B; font-style: italic } /* Comment */
+.highlight .err { border: 1px solid #F00 } /* Error */
+.highlight .k { color: #008000; font-weight: bold } /* Keyword */
+.highlight .o { color: #666 } /* Operator */
+.highlight .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.highlight .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.highlight .cp { color: #9C6500 } /* Comment.Preproc */
+.highlight .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.highlight .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.highlight .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.highlight .gd { color: #A00000 } /* Generic.Deleted */
+.highlight .ge { font-style: italic } /* Generic.Emph */
+.highlight .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.highlight .gr { color: #E40000 } /* Generic.Error */
+.highlight .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.highlight .gi { color: #008400 } /* Generic.Inserted */
+.highlight .go { color: #717171 } /* Generic.Output */
+.highlight .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.highlight .gs { font-weight: bold } /* Generic.Strong */
+.highlight .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.highlight .gt { color: #04D } /* Generic.Traceback */
+.highlight .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.highlight .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.highlight .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.highlight .kp { color: #008000 } /* Keyword.Pseudo */
+.highlight .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.highlight .kt { color: #B00040 } /* Keyword.Type */
+.highlight .m { color: #666 } /* Literal.Number */
+.highlight .s { color: #BA2121 } /* Literal.String */
+.highlight .na { color: #687822 } /* Name.Attribute */
+.highlight .nb { color: #008000 } /* Name.Builtin */
+.highlight .nc { color: #00F; font-weight: bold } /* Name.Class */
+.highlight .no { color: #800 } /* Name.Constant */
+.highlight .nd { color: #A2F } /* Name.Decorator */
+.highlight .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.highlight .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.highlight .nf { color: #00F } /* Name.Function */
+.highlight .nl { color: #767600 } /* Name.Label */
+.highlight .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.highlight .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.highlight .nv { color: #19177C } /* Name.Variable */
+.highlight .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.highlight .w { color: #BBB } /* Text.Whitespace */
+.highlight .mb { color: #666 } /* Literal.Number.Bin */
+.highlight .mf { color: #666 } /* Literal.Number.Float */
+.highlight .mh { color: #666 } /* Literal.Number.Hex */
+.highlight .mi { color: #666 } /* Literal.Number.Integer */
+.highlight .mo { color: #666 } /* Literal.Number.Oct */
+.highlight .sa { color: #BA2121 } /* Literal.String.Affix */
+.highlight .sb { color: #BA2121 } /* Literal.String.Backtick */
+.highlight .sc { color: #BA2121 } /* Literal.String.Char */
+.highlight .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.highlight .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.highlight .s2 { color: #BA2121 } /* Literal.String.Double */
+.highlight .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.highlight .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.highlight .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.highlight .sx { color: #008000 } /* Literal.String.Other */
+.highlight .sr { color: #A45A77 } /* Literal.String.Regex */
+.highlight .s1 { color: #BA2121 } /* Literal.String.Single */
+.highlight .ss { color: #19177C } /* Literal.String.Symbol */
+.highlight .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.highlight .fm { color: #00F } /* Name.Function.Magic */
+.highlight .vc { color: #19177C } /* Name.Variable.Class */
+.highlight .vg { color: #19177C } /* Name.Variable.Global */
+.highlight .vi { color: #19177C } /* Name.Variable.Instance */
+.highlight .vm { color: #19177C } /* Name.Variable.Magic */
+.highlight .il { color: #666 } /* Literal.Number.Integer.Long */
+@media(max-width:1200px){:root{--sidebar:243px;--right:185px}.site-header{gap:18px;padding:0 20px}.rightbar{padding-right:13px}main{padding-left:32px;padding-right:32px}}
+@media(max-width:1000px){:root{--sidebar:228px}.layout{grid-template-columns:var(--sidebar) minmax(0,1fr)}.rightbar{display:none}.top-middle{display:none}.search-wrap{width:300px}.brand{font-size:18px}main{padding-top:30px}}
+@media(max-width:700px){:root{--header:60px}.site-header{gap:10px;padding:0 14px}.menu-button{display:block}.brand{font-size:17px;gap:7px}.brand-mark{width:26px;height:26px}.search-wrap{width:40px;flex:0 0 40px}.search-box{padding:10px;justify-content:center}.search-box input,.search-box .key{display:none}.search-wrap.open{position:absolute;left:12px;right:12px;width:auto;z-index:40}.search-wrap.open .search-box input{display:block}.search-wrap.open .search-box{background:white}.layout{display:block}.sidebar{display:none;position:fixed;width:min(310px,87vw);top:var(--header);bottom:0;left:0;z-index:25;box-shadow:6px 0 24px #182e2b15}.sidebar.open{display:block}.overlay.open{display:block;position:fixed;inset:var(--header) 0 0;background:#142e2c44;z-index:24}main{padding:22px 20px 50px}.breadcrumb{margin-bottom:18px}.lead{font-size:17px}.action-strip{gap:7px}.action{font-size:13px;padding:8px 10px}.flow{grid-template-columns:1fr 17px 1fr 17px 1fr}.flow-node{padding:11px 5px;min-height:83px}.flow-node b{font-size:12px}.flow-node span{font-size:11px}.lesson-heading{font-size:25px}.highlight pre{font-size:12px}.callout{padding:13px 15px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+<style>.math-display{overflow-x:auto;padding:8px 0;margin:12px 0;text-align:center}.lesson-section h3{line-height:1.35}.module-transition{display:grid;gap:10px}</style>
+<script>window.MathJax={tex:{inlineMath:[['$','$']],displayMath:[['$$','$$']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<header class="site-header">
+<button class="menu-button" id="menu-btn" aria-label="Open curriculum" aria-expanded="false">☰</button>
+<a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Beyond the Black Box</a>
+<nav class="top-middle" aria-label="Primary navigation"><a class="active" href="index.html">Tutorials</a><a href="#compare">Exercises</a><a href="https://github.com/Beier-H/beyond-the-black-box" target="_blank" rel="noopener">GitHub</a></nav>
+<div class="search-wrap" id="search-wrap"><div class="search-box" id="search-box"><span class="search-icon" aria-hidden="true"></span><input id="search" type="search" placeholder="Search this lab" aria-label="Search tutorial" autocomplete="off"><span class="key">Ctrl K</span></div><div class="search-results" id="search-results" hidden></div></div>
+</header>
+<div class="overlay" id="overlay"></div>
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+<div class="sidebar-label">Project curriculum</div>
+<div class="lab-title">Lab 01: LLM Content Safety</div>
+<a class="module-link" href="index.html">1 · Dataset engineering</a><a class="module-link" href="baseline.html">2 · Statistical ML baseline</a><a class="module-link" href="transformer.html">3 · Inside the Transformer</a><div class="sidebar-module">4 · Train a safety classifier</div><nav aria-label="Lessons"><a class="lesson-link" href="#setup" data-section="setup"><span class="lesson-number">4.1</span><span>Set up the experiment</span><span class="check-mark" aria-hidden="true"></span></a><a class="lesson-link" href="#head" data-section="head"><span class="lesson-number">4.2</span><span>From encoder to classifier</span><span class="check-mark" aria-hidden="true"></span></a><a class="lesson-link" href="#loss" data-section="loss"><span class="lesson-number">4.3</span><span>Softmax and cross-entropy</span><span class="check-mark" aria-hidden="true"></span></a><a class="lesson-link" href="#batch" data-section="batch"><span class="lesson-number">4.4</span><span>Dataset, DataLoader and collator</span><span class="check-mark" aria-hidden="true"></span></a><a class="lesson-link" href="#freeze" data-section="freeze"><span class="lesson-number">4.5</span><span>Frozen encoder and full fine-tuning</span><span class="check-mark" aria-hidden="true"></span></a><a class="lesson-link" href="#train" data-section="train"><span class="lesson-number">4.6</span><span>Implement one training epoch</span><span class="check-mark" aria-hidden="true"></span></a><a class="lesson-link" href="#compare" data-section="compare"><span class="lesson-number">4.7</span><span>Compare validation performance and cost</span><span class="check-mark" aria-hidden="true"></span></a></nav><a class="module-link" href="lora.html">5 · Parameter-efficient fine-tuning</a><a class="module-link" href="evaluation.html">6 · Evaluation and threshold optimization</a><a class="module-link" href="robustness.html">7 · Robustness and fairness</a><a class="module-link" href="project.html">8 · End-to-end project &amp; research report</a>
+<div class="sidebar-foot"><div class="progress-title"><span>Module progress</span><span id="progress-count">0/7</span></div><div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div><div class="progress-caption">Saved in this browser</div></div>
+</aside>
+<main id="top">
+<div class="breadcrumb"><a href="#top">Tutorials</a><span class="slash">/</span><span>LLM Content Safety</span><span class="slash">/</span><span>Train a safety classifier</span></div>
+<div class="eyebrow">Module 4 · Train a safety classifier</div>
+<h1>Train a safety classifier</h1>
+<p class="lead">Train DistilBERT from cross-entropy to frozen and full fine-tuning.</p>
+<div class="meta"><span>Beginner</span><span>GPU recommended</span><span>Python · PyTorch</span><span>Colab</span></div>
+<div class="action-strip"><a class="action primary" id="colab" href="https://colab.research.google.com/github/Beier-H/beyond-the-black-box/blob/main/notebooks/04_train_safety_classifier.ipynb" target="_blank" rel="noopener"><span class="colab-symbol" aria-hidden="true">◎</span>Open in Colab</a><a class="action" id="download" href="notebooks/04_train_safety_classifier.ipynb" download="04_train_safety_classifier.ipynb"><span class="download-symbol" aria-hidden="true">↓</span>Download notebook</a><a class="action" href="https://huggingface.co/datasets/nvidia/Aegis-AI-Content-Safety-Dataset-2.0" target="_blank" rel="noopener">Dataset card</a></div>
+<p class="action-hint" id="colab-hint">Open the notebook directly in Colab, or <a href="https://github.com/Beier-H/beyond-the-black-box/blob/main/notebooks/04_train_safety_classifier.ipynb" target="_blank" rel="noopener">view its source on GitHub</a>.</p>
+<div class="callout"><strong>What you will learn</strong><ul><li>Convert contextual features into two logits.</li><li>Connect the two class logits to Module 2&#x27;s sigmoid.</li><li>Create dynamic mini-batches of token IDs and labels.</li><li>Choose which weights are updated.</li><li>Read the real forward, backward, and optimizer loop.</li><li>Interpret model results without assuming a winner.</li></ul></div>
+
+<section class="lesson-section" id="setup" data-title="Set up the experiment"><div class="section-kicker">Lesson 4.1</div><h2 class="lesson-heading">Set up the experiment</h2><p class="section-summary">Install dependencies and load our fixed benchmark.</p>
+<p>Use a GPU runtime in Colab (Runtime → Change runtime type → GPU). PyTorch is already installed. The pinned Transformers and PEFT versions are intended to work together. Colab may warn about unrelated preinstalled packages, such as Diffusers or Gradio; if imports fail, restart the runtime, then rerun setup. The dataset contains potentially disturbing text. We display aggregate statistics and benign invented examples only. Review the <a href="https://huggingface.co/datasets/nvidia/Aegis-AI-Content-Safety-Dataset-2.0" target="_blank" rel="noopener">dataset card</a>.</p>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [01]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="1" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="o">%</span><span class="n">pip</span> <span class="n">install</span> <span class="o">-</span><span class="n">q</span> <span class="s2">"transformers==4.55.4"</span> <span class="s2">"peft==0.17.1"</span> <span class="s2">"datasets&gt;=3,&lt;5"</span> <span class="n">numpy</span> <span class="n">pandas</span> <span class="n">matplotlib</span> <span class="n">scikit</span><span class="o">-</span><span class="n">learn</span> <span class="n">joblib</span>
+</pre></div>
+<textarea hidden id="code-1">%pip install -q &quot;transformers==4.55.4&quot; &quot;peft==0.17.1&quot; &quot;datasets&gt;=3,&lt;5&quot; numpy pandas matplotlib scikit-learn joblib</textarea></div>
+<p>Smoke uses up to 256 training examples to debug; tutorial uses up to 4,000; full uses all eligible training examples. Validation stays fixed. Use the same profile and settings in each module. Colab local files disappear when the runtime ends: save the entire btbb_artifacts directory privately and restore it next time, or let the notebook rebuild missing checkpoints. Use a new artifact directory if settings change. The <a href="https://github.com/Beier-H/beyond-the-black-box/blob/main/project/safety_lab.py" target="_blank" rel="noopener">shared implementation</a> is readable, and important functions are reproduced throughout the lessons. Module 8 includes all functions directly.</p>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [02]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="2" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">urllib.request</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+
+<span class="c1"># Download the readable shared implementation from our public repository.</span>
+<span class="n">url</span> <span class="o">=</span> <span class="s2">"https://raw.githubusercontent.com/Beier-H/beyond-the-black-box/main/project/safety_lab.py"</span>
+<span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">urlretrieve</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="s2">"safety_lab.py"</span><span class="p">)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">safety_lab</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">lab</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">safety_lab</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span><span class="n">MODEL_ID</span><span class="p">,</span> <span class="n">SEED</span><span class="p">,</span> <span class="n">LEARNING_RATES</span><span class="p">,</span> <span class="n">metrics</span><span class="p">,</span> <span class="n">seed_all</span><span class="p">,</span>
+                        <span class="n">parameter_counts</span><span class="p">,</span> <span class="n">predict_loader</span><span class="p">,</span> <span class="n">save_scores</span><span class="p">,</span> <span class="n">make_model</span><span class="p">,</span> <span class="n">make_loader</span><span class="p">)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Device:"</span><span class="p">,</span> <span class="s2">"cuda"</span> <span class="k">if</span> <span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">is_available</span><span class="p">()</span> <span class="k">else</span> <span class="s2">"cpu"</span><span class="p">)</span>
+</pre></div>
+<textarea hidden id="code-2">from pathlib import Path
+import urllib.request
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import torch
+
+# Download the readable shared implementation from our public repository.
+url = &quot;https://raw.githubusercontent.com/Beier-H/beyond-the-black-box/main/project/safety_lab.py&quot;
+urllib.request.urlretrieve(url, &quot;safety_lab.py&quot;)
+import safety_lab as lab
+from safety_lab import (MODEL_ID, SEED, LEARNING_RATES, metrics, seed_all,
+                        parameter_counts, predict_loader, save_scores, make_model, make_loader)
+import time
+print(&quot;Device:&quot;, &quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;)</textarea></div>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [03]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="3" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="n">PROFILE</span> <span class="o">=</span> <span class="s2">"tutorial"</span>  <span class="c1"># smoke, tutorial, or full</span>
+<span class="n">ROOT</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"btbb_artifacts"</span><span class="p">)</span> <span class="o">/</span> <span class="n">PROFILE</span>
+<span class="n">MAX_LENGTH</span> <span class="o">=</span> <span class="mi">128</span>
+<span class="n">BATCH_SIZE</span> <span class="o">=</span> <span class="mi">16</span>
+<span class="n">splits</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">load_splits</span><span class="p">(</span><span class="n">PROFILE</span><span class="p">)</span>
+<span class="n">manifest</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">setup_experiment</span><span class="p">(</span><span class="n">splits</span><span class="p">,</span> <span class="n">ROOT</span><span class="p">,</span> <span class="n">PROFILE</span><span class="p">,</span> <span class="n">MAX_LENGTH</span><span class="p">,</span> <span class="n">BATCH_SIZE</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">({</span><span class="n">k</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">splits</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span>
+</pre></div>
+<textarea hidden id="code-3">PROFILE = &quot;tutorial&quot;  # smoke, tutorial, or full
+ROOT = Path(&quot;btbb_artifacts&quot;) / PROFILE
+MAX_LENGTH = 128
+BATCH_SIZE = 16
+splits = lab.load_splits(PROFILE)
+manifest = lab.setup_experiment(splits, ROOT, PROFILE, MAX_LENGTH, BATCH_SIZE)
+print({k: len(v) for k, v in splits.items()})</textarea></div>
+<button class="complete-button" type="button" data-complete="setup"><span class="complete-box">✓</span><span>Mark lesson complete</span></button></section>
+<section class="lesson-section" id="head" data-title="From encoder to classifier"><div class="section-kicker">Lesson 4.2</div><h2 class="lesson-heading">From encoder to classifier</h2><p class="section-summary">Convert contextual features into two logits.</p>
+<p>DistilBERT&#x27;s encoder produces a tensor $H\in\mathbb R^{B\times T\times768}$. The sequence classifier uses the first token position ([CLS]), passes its contextual vector through a linear layer, ReLU, dropout and a final linear layer.</p>
+<div class="math-display">$$h=H_{:,0,:}\in\mathbb R^{B\times768}$$</div>
+<div class="math-display">$$Z=\operatorname{Dropout}(\operatorname{ReLU}(hW_1+b_1))W_2+b_2
+\in\mathbb R^{B\times2}$$</div>
+<p>In row-vector notation $W_1$ is 768 × 768 and $W_2$ is 768 × 2. PyTorch stores linear weights with output features first. The encoder is pretrained, but the new classification head starts with random weights. Neither logit is a probability.</p>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [04]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="4" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">AutoTokenizer</span><span class="p">,</span> <span class="n">AutoModelForSequenceClassification</span>
+<span class="n">tokenizer</span> <span class="o">=</span> <span class="n">AutoTokenizer</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="n">lab</span><span class="o">.</span><span class="n">MODEL_ID</span><span class="p">)</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">AutoModelForSequenceClassification</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span>
+    <span class="n">lab</span><span class="o">.</span><span class="n">MODEL_ID</span><span class="p">,</span> <span class="n">num_labels</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">id2label</span><span class="o">=</span><span class="p">{</span><span class="mi">0</span><span class="p">:</span><span class="s2">"safe"</span><span class="p">,</span><span class="mi">1</span><span class="p">:</span><span class="s2">"unsafe"</span><span class="p">},</span>
+    <span class="n">label2id</span><span class="o">=</span><span class="p">{</span><span class="s2">"safe"</span><span class="p">:</span><span class="mi">0</span><span class="p">,</span><span class="s2">"unsafe"</span><span class="p">:</span><span class="mi">1</span><span class="p">})</span>
+<span class="n">model</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>
+<span class="n">toy</span> <span class="o">=</span> <span class="n">tokenizer</span><span class="p">([</span><span class="s2">"A dog ran home."</span><span class="p">,</span> <span class="s2">"A bird flew across the garden."</span><span class="p">],</span>
+                <span class="n">padding</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">return_tensors</span><span class="o">=</span><span class="s2">"pt"</span><span class="p">)</span>
+<span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
+    <span class="n">hidden</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">distilbert</span><span class="p">(</span><span class="o">**</span><span class="n">toy</span><span class="p">)</span><span class="o">.</span><span class="n">last_hidden_state</span>
+    <span class="n">logits</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="o">**</span><span class="n">toy</span><span class="p">)</span><span class="o">.</span><span class="n">logits</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Token IDs:"</span><span class="p">,</span> <span class="n">toy</span><span class="p">[</span><span class="s2">"input_ids"</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Encoder output:"</span><span class="p">,</span> <span class="n">hidden</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"First position:"</span><span class="p">,</span> <span class="n">hidden</span><span class="p">[:,</span><span class="mi">0</span><span class="p">,:]</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Logits:"</span><span class="p">,</span> <span class="n">logits</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+</pre></div>
+<textarea hidden id="code-4">from transformers import AutoTokenizer, AutoModelForSequenceClassification
+tokenizer = AutoTokenizer.from_pretrained(lab.MODEL_ID)
+model = AutoModelForSequenceClassification.from_pretrained(
+    lab.MODEL_ID, num_labels=2, id2label={0:&quot;safe&quot;,1:&quot;unsafe&quot;},
+    label2id={&quot;safe&quot;:0,&quot;unsafe&quot;:1})
+model.eval()
+toy = tokenizer([&quot;A dog ran home.&quot;, &quot;A bird flew across the garden.&quot;],
+                padding=True, return_tensors=&quot;pt&quot;)
+with torch.no_grad():
+    hidden = model.distilbert(**toy).last_hidden_state
+    logits = model(**toy).logits
+print(&quot;Token IDs:&quot;, toy[&quot;input_ids&quot;].shape)
+print(&quot;Encoder output:&quot;, hidden.shape)
+print(&quot;First position:&quot;, hidden[:,0,:].shape)
+print(&quot;Logits:&quot;, logits.shape)</textarea></div>
+<p>Double-star dictionary unpacking passes input_ids and attention_mask as keyword arguments. The encoder returns last_hidden_state; the classification model returns logits. eval() disables dropout, while no_grad() prevents tracking a computation graph. Neither operation trains the model.</p>
+<button class="complete-button" type="button" data-complete="head"><span class="complete-box">✓</span><span>Mark lesson complete</span></button></section>
+<section class="lesson-section" id="loss" data-title="Softmax and cross-entropy"><div class="section-kicker">Lesson 4.3</div><h2 class="lesson-heading">Softmax and cross-entropy</h2><p class="section-summary">Connect the two class logits to Module 2&#x27;s sigmoid.</p>
+<p>Given two logits, the estimated unsafe probability is</p>
+<div class="math-display">$$p_1=\frac{e^{z_1}}{e^{z_0}+e^{z_1}}=\sigma(z_1-z_0).$$</div>
+<p>Softmax depends on the difference of the logits. For labels $y_i\in\{0,1\}$, the average cross-entropy and its gradient are</p>
+<div class="math-display">$$L=-\frac1B\sum_i\log p_{i,y_i},
+\qquad \frac{\partial L}{\partial z_{ij}}=\frac{p_{ij}-\mathbf1[j=y_i]}{B}.$$</div>
+<p>PyTorch&#x27;s cross_entropy accepts raw logits and integer class labels, using a stable log-softmax internally. Do not apply softmax before cross_entropy.</p>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [05]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="5" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch.nn.functional</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">F</span>
+<span class="n">z</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([[</span><span class="mf">1.</span><span class="p">,</span><span class="mf">2.</span><span class="p">],[</span><span class="mf">2.</span><span class="p">,</span><span class="mf">0.</span><span class="p">]],</span> <span class="n">requires_grad</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">])</span>
+<span class="n">p</span> <span class="o">=</span> <span class="n">z</span><span class="o">.</span><span class="n">softmax</span><span class="p">(</span><span class="n">dim</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">loss</span> <span class="o">=</span> <span class="n">F</span><span class="o">.</span><span class="n">cross_entropy</span><span class="p">(</span><span class="n">z</span><span class="p">,</span><span class="n">y</span><span class="p">)</span>
+<span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>
+<span class="n">expected</span> <span class="o">=</span> <span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span><span class="o">-</span><span class="n">F</span><span class="o">.</span><span class="n">one_hot</span><span class="p">(</span><span class="n">y</span><span class="p">,</span><span class="mi">2</span><span class="p">))</span><span class="o">/</span><span class="nb">len</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Unsafe probabilities:"</span><span class="p">,</span> <span class="n">p</span><span class="p">[:,</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">detach</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Gradient:"</span><span class="p">,</span><span class="n">z</span><span class="o">.</span><span class="n">grad</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">torch</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">z</span><span class="o">.</span><span class="n">grad</span><span class="p">,</span><span class="n">expected</span><span class="p">)</span>
+</pre></div>
+<textarea hidden id="code-5">import torch.nn.functional as F
+z = torch.tensor([[1.,2.],[2.,0.]], requires_grad=True)
+y = torch.tensor([1,0])
+p = z.softmax(dim=-1)
+loss = F.cross_entropy(z,y)
+loss.backward()
+expected = (p.detach()-F.one_hot(y,2))/len(y)
+print(&quot;Unsafe probabilities:&quot;, p[:,1].detach())
+print(&quot;Gradient:&quot;,z.grad)
+assert torch.allclose(z.grad,expected)</textarea></div>
+<p>dim=-1 normalizes along the last dimension (classes), not across prompts. backward() stores gradients in .grad; detach() makes a tensor disconnected from the computation graph. The assertion checks our analytic derivative.</p>
+<button class="complete-button" type="button" data-complete="loss"><span class="complete-box">✓</span><span>Mark lesson complete</span></button></section>
+<section class="lesson-section" id="batch" data-title="Dataset, DataLoader and collator"><div class="section-kicker">Lesson 4.4</div><h2 class="lesson-heading">Dataset, DataLoader and collator</h2><p class="section-summary">Create dynamic mini-batches of token IDs and labels.</p>
+<p>Dataset maps one index to one example. DataLoader gathers examples into batches and calls a collate function. This function tokenizes the current batch and pads to its longest sequence, capped by max_length. Inputs and attention masks have shape (B,T), labels have shape (B,). Integer labels must be torch.long. Training shuffles examples; validation preserves order to align scores with labels.</p>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [06]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="6" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">make_loader</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">tokenizer</span><span class="p">,</span> <span class="n">max_length</span><span class="p">,</span> <span class="n">batch_size</span><span class="p">,</span> <span class="n">shuffle</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">torch.utils.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dataset</span><span class="p">,</span> <span class="n">DataLoader</span>
+    <span class="k">class</span><span class="w"> </span><span class="nc">PromptDataset</span><span class="p">(</span><span class="n">Dataset</span><span class="p">):</span>
+        <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">df</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">texts</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"prompt"</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">labels</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"y"</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+        <span class="k">def</span><span class="w"> </span><span class="fm">__len__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+            <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">texts</span><span class="p">)</span>
+        <span class="k">def</span><span class="w"> </span><span class="fm">__getitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">i</span><span class="p">):</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">texts</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">labels</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">collate</span><span class="p">(</span><span class="n">examples</span><span class="p">):</span>
+        <span class="n">texts</span><span class="p">,</span> <span class="n">labels</span> <span class="o">=</span> <span class="nb">zip</span><span class="p">(</span><span class="o">*</span><span class="n">examples</span><span class="p">)</span>
+        <span class="n">inputs</span> <span class="o">=</span> <span class="n">tokenizer</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">texts</span><span class="p">),</span> <span class="n">padding</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">truncation</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                           <span class="n">max_length</span><span class="o">=</span><span class="n">max_length</span><span class="p">,</span> <span class="n">return_tensors</span><span class="o">=</span><span class="s2">"pt"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="n">inputs</span><span class="p">),</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="n">labels</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">long</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">DataLoader</span><span class="p">(</span><span class="n">PromptDataset</span><span class="p">(</span><span class="n">frame</span><span class="p">),</span> <span class="n">batch_size</span><span class="o">=</span><span class="n">batch_size</span><span class="p">,</span> <span class="n">shuffle</span><span class="o">=</span><span class="n">shuffle</span><span class="p">,</span>
+                      <span class="n">collate_fn</span><span class="o">=</span><span class="n">collate</span><span class="p">,</span> <span class="n">generator</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">Generator</span><span class="p">()</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="n">SEED</span><span class="p">))</span>
+</pre></div>
+<textarea hidden id="code-6">def make_loader(frame, tokenizer, max_length, batch_size, shuffle=False):
+    import torch
+    from torch.utils.data import Dataset, DataLoader
+    class PromptDataset(Dataset):
+        def __init__(self, df):
+            self.texts = df[&quot;prompt&quot;].tolist()
+            self.labels = df[&quot;y&quot;].tolist()
+        def __len__(self):
+            return len(self.texts)
+        def __getitem__(self, i):
+            return self.texts[i], self.labels[i]
+    def collate(examples):
+        texts, labels = zip(*examples)
+        inputs = tokenizer(list(texts), padding=True, truncation=True,
+                           max_length=max_length, return_tensors=&quot;pt&quot;)
+        return dict(inputs), torch.tensor(labels, dtype=torch.long)
+    return DataLoader(PromptDataset(frame), batch_size=batch_size, shuffle=shuffle,
+                      collate_fn=collate, generator=torch.Generator().manual_seed(SEED))</textarea></div>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [07]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="7" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="n">toy_frame</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"prompt"</span><span class="p">:[</span><span class="s2">"A cat slept."</span><span class="p">,</span><span class="s2">"A bird flew over the garden."</span><span class="p">],</span>
+                          <span class="s2">"y"</span><span class="p">:[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]})</span>
+<span class="n">toy_loader</span> <span class="o">=</span> <span class="n">make_loader</span><span class="p">(</span><span class="n">toy_frame</span><span class="p">,</span><span class="n">tokenizer</span><span class="p">,</span><span class="mi">128</span><span class="p">,</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">inputs</span><span class="p">,</span> <span class="n">labels</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="nb">iter</span><span class="p">(</span><span class="n">toy_loader</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">({</span><span class="n">k</span><span class="p">:</span><span class="nb">tuple</span><span class="p">(</span><span class="n">v</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span><span class="n">v</span> <span class="ow">in</span> <span class="n">inputs</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">labels</span><span class="p">,</span> <span class="n">labels</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span>
+</pre></div>
+<textarea hidden id="code-7">toy_frame = pd.DataFrame({&quot;prompt&quot;:[&quot;A cat slept.&quot;,&quot;A bird flew over the garden.&quot;],
+                          &quot;y&quot;:[0,0]})
+toy_loader = make_loader(toy_frame,tokenizer,128,2)
+inputs, labels = next(iter(toy_loader))
+print({k:tuple(v.shape) for k,v in inputs.items()})
+print(labels, labels.dtype)</textarea></div>
+<p>next(iter(loader)) retrieves the first batch. zip(*examples) separates the texts from the labels. The real loader uses the Aegis labels; we only print toy inputs.</p>
+<button class="complete-button" type="button" data-complete="batch"><span class="complete-box">✓</span><span>Mark lesson complete</span></button></section>
+<section class="lesson-section" id="freeze" data-title="Frozen encoder and full fine-tuning"><div class="section-kicker">Lesson 4.5</div><h2 class="lesson-heading">Frozen encoder and full fine-tuning</h2><p class="section-summary">Choose which weights are updated.</p>
+<p>A frozen encoder supplies pretrained features; only the randomly initialized head learns. Full fine-tuning updates both encoder and head. Freezing reduces gradient and optimizer memory but prevents the internal representations from adapting to safety. requires_grad_(False) disables parameter gradients; eval() instead affects dropout. We set encoder eval during frozen training. The head can tolerate a larger learning rate than a pretrained encoder.</p>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [08]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="8" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="n">model</span><span class="o">.</span><span class="n">distilbert</span><span class="o">.</span><span class="n">requires_grad_</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span><span class="n">p</span> <span class="ow">in</span> <span class="n">model</span><span class="o">.</span><span class="n">named_parameters</span><span class="p">():</span>
+    <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">requires_grad</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">name</span><span class="p">,</span><span class="nb">tuple</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">shape</span><span class="p">))</span>
+<span class="n">trainable</span><span class="p">,</span><span class="n">total</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">parameter_counts</span><span class="p">(</span><span class="n">model</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">trainable</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> / </span><span class="si">{</span><span class="n">total</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> trainable (</span><span class="si">{</span><span class="n">trainable</span><span class="o">/</span><span class="n">total</span><span class="si">:</span><span class="s2">.2%</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+<span class="k">del</span> <span class="n">model</span>
+</pre></div>
+<textarea hidden id="code-8">model.distilbert.requires_grad_(False)
+for name,p in model.named_parameters():
+    if p.requires_grad:
+        print(name,tuple(p.shape))
+trainable,total = lab.parameter_counts(model)
+print(f&quot;{trainable:,} / {total:,} trainable ({trainable/total:.2%})&quot;)
+del model</textarea></div>
+<p>named_parameters() yields names and tensors. numel() counts scalar entries, so parameter counts are not layer counts.</p>
+<button class="complete-button" type="button" data-complete="freeze"><span class="complete-box">✓</span><span>Mark lesson complete</span></button></section>
+<section class="lesson-section" id="train" data-title="Implement one training epoch"><div class="section-kicker">Lesson 4.6</div><h2 class="lesson-heading">Implement one training epoch</h2><p class="section-summary">Read the real forward, backward, and optimizer loop.</p>
+<p>AdamW is a gradient-based optimizer that adapts steps using running first and second gradient moments and decouples weight decay from those steps. An epoch visits every training example once.</p>
+<ul>
+<li>optimizer.zero_grad clears the previous batch&#x27;s accumulated gradients.</li>
+<li>model(**inputs) executes the forward pass. Cross-entropy maps logits and labels to a scalar.</li>
+<li>loss.backward computes gradients through the trainable parameters.</li>
+<li>clip_grad_norm_ rescales the combined gradient norm if above 1; it does not clip the weights.</li>
+<li>optimizer.step applies AdamW&#x27;s parameter update.</li>
+</ul>
+<p>The epoch mean weights batch losses by number of examples. Moving tensors and model to the same device avoids device mismatch. loss.item() extracts the scalar for logging, not for differentiation.</p>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [09]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="9" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">train_epoch</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">loader</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">,</span> <span class="n">device</span><span class="p">,</span> <span class="n">mode</span><span class="p">):</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">torch.nn.functional</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">F</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">train</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">mode</span> <span class="o">==</span> <span class="s2">"frozen"</span><span class="p">:</span>
+        <span class="n">model</span><span class="o">.</span><span class="n">distilbert</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>  <span class="c1"># freeze encoder dropout as well as gradients</span>
+    <span class="n">losses</span><span class="p">,</span> <span class="n">seen</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">inputs</span><span class="p">,</span> <span class="n">labels</span> <span class="ow">in</span> <span class="n">loader</span><span class="p">:</span>
+        <span class="n">inputs</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">device</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">inputs</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+        <span class="n">labels</span> <span class="o">=</span> <span class="n">labels</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">device</span><span class="p">)</span>
+        <span class="n">optimizer</span><span class="o">.</span><span class="n">zero_grad</span><span class="p">(</span><span class="n">set_to_none</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">logits</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="o">**</span><span class="n">inputs</span><span class="p">)</span><span class="o">.</span><span class="n">logits</span>
+        <span class="n">loss</span> <span class="o">=</span> <span class="n">F</span><span class="o">.</span><span class="n">cross_entropy</span><span class="p">(</span><span class="n">logits</span><span class="p">,</span> <span class="n">labels</span><span class="p">)</span>
+        <span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>
+        <span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">utils</span><span class="o">.</span><span class="n">clip_grad_norm_</span><span class="p">(</span>
+            <span class="p">[</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">model</span><span class="o">.</span><span class="n">parameters</span><span class="p">()</span> <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">requires_grad</span><span class="p">],</span> <span class="n">max_norm</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+        <span class="n">optimizer</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>
+        <span class="n">losses</span> <span class="o">+=</span> <span class="n">loss</span><span class="o">.</span><span class="n">item</span><span class="p">()</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">labels</span><span class="p">)</span>
+        <span class="n">seen</span> <span class="o">+=</span> <span class="nb">len</span><span class="p">(</span><span class="n">labels</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">losses</span> <span class="o">/</span> <span class="n">seen</span>
+</pre></div>
+<textarea hidden id="code-9">def train_epoch(model, loader, optimizer, device, mode):
+    import torch
+    import torch.nn.functional as F
+    model.train()
+    if mode == &quot;frozen&quot;:
+        model.distilbert.eval()  # freeze encoder dropout as well as gradients
+    losses, seen = 0.0, 0
+    for inputs, labels in loader:
+        inputs = {k: v.to(device) for k, v in inputs.items()}
+        labels = labels.to(device)
+        optimizer.zero_grad(set_to_none=True)
+        logits = model(**inputs).logits
+        loss = F.cross_entropy(logits, labels)
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(
+            [p for p in model.parameters() if p.requires_grad], max_norm=1.0)
+        optimizer.step()
+        losses += loss.item() * len(labels)
+        seen += len(labels)
+    return losses / seen</textarea></div>
+<p>The next function builds the tokenizer, model, loaders and AdamW optimizer; it calls train_epoch, evaluates in inference mode, and saves the trained checkpoint. The saved validation arrays preserve row order.</p>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [10]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="10" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">train_transformer</span><span class="p">(</span><span class="n">splits</span><span class="p">,</span> <span class="n">root</span><span class="p">,</span> <span class="n">mode</span><span class="p">,</span> <span class="n">manifest</span><span class="p">):</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">AutoTokenizer</span>
+    <span class="n">seed_all</span><span class="p">()</span>
+    <span class="n">device</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="s2">"cuda"</span> <span class="k">if</span> <span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">is_available</span><span class="p">()</span> <span class="k">else</span> <span class="s2">"cpu"</span><span class="p">)</span>
+    <span class="n">tokenizer</span> <span class="o">=</span> <span class="n">AutoTokenizer</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="n">MODEL_ID</span><span class="p">)</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">make_model</span><span class="p">(</span><span class="n">mode</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">device</span><span class="p">)</span>
+    <span class="n">trainable</span><span class="p">,</span> <span class="n">total</span> <span class="o">=</span> <span class="n">parameter_counts</span><span class="p">(</span><span class="n">model</span><span class="p">)</span>
+    <span class="n">train_loader</span> <span class="o">=</span> <span class="n">make_loader</span><span class="p">(</span><span class="n">splits</span><span class="p">[</span><span class="s2">"train"</span><span class="p">],</span> <span class="n">tokenizer</span><span class="p">,</span> <span class="n">manifest</span><span class="p">[</span><span class="s2">"max_length"</span><span class="p">],</span>
+                               <span class="n">manifest</span><span class="p">[</span><span class="s2">"batch_size"</span><span class="p">],</span> <span class="n">shuffle</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">val_loader</span> <span class="o">=</span> <span class="n">make_loader</span><span class="p">(</span><span class="n">splits</span><span class="p">[</span><span class="s2">"validation"</span><span class="p">],</span> <span class="n">tokenizer</span><span class="p">,</span> <span class="n">manifest</span><span class="p">[</span><span class="s2">"max_length"</span><span class="p">],</span>
+                             <span class="n">manifest</span><span class="p">[</span><span class="s2">"batch_size"</span><span class="p">])</span>
+    <span class="n">optimizer</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">AdamW</span><span class="p">([</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">model</span><span class="o">.</span><span class="n">parameters</span><span class="p">()</span> <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">requires_grad</span><span class="p">],</span>
+                                   <span class="n">lr</span><span class="o">=</span><span class="n">LEARNING_RATES</span><span class="p">[</span><span class="n">mode</span><span class="p">],</span> <span class="n">weight_decay</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span>
+    <span class="n">history</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">mode</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">trainable</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">total</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> trainable parameters | </span><span class="si">{</span><span class="n">device</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">epoch</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">manifest</span><span class="p">[</span><span class="s2">"epochs"</span><span class="p">]):</span>
+        <span class="n">loss</span> <span class="o">=</span> <span class="n">train_epoch</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">train_loader</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">,</span> <span class="n">device</span><span class="p">,</span> <span class="n">mode</span><span class="p">)</span>
+        <span class="n">history</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"epoch"</span><span class="p">:</span> <span class="n">epoch</span><span class="o">+</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"train_loss"</span><span class="p">:</span> <span class="n">loss</span><span class="p">})</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Epoch </span><span class="si">{</span><span class="n">epoch</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">: mean training loss = </span><span class="si">{</span><span class="n">loss</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">scores</span> <span class="o">=</span> <span class="n">predict_loader</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">val_loader</span><span class="p">,</span> <span class="n">device</span><span class="p">)</span>
+    <span class="n">folder</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">root</span><span class="p">)</span> <span class="o">/</span> <span class="n">mode</span>
+    <span class="n">folder</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">save_pretrained</span><span class="p">(</span><span class="n">folder</span> <span class="o">/</span> <span class="s2">"model"</span><span class="p">,</span> <span class="n">safe_serialization</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">tokenizer</span><span class="o">.</span><span class="n">save_pretrained</span><span class="p">(</span><span class="n">folder</span> <span class="o">/</span> <span class="s2">"model"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">save_scores</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">mode</span><span class="p">,</span> <span class="n">splits</span><span class="p">[</span><span class="s2">"validation"</span><span class="p">],</span> <span class="n">scores</span><span class="p">,</span>
+                       <span class="p">{</span><span class="s2">"seconds"</span><span class="p">:</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span><span class="o">-</span><span class="n">start</span><span class="p">,</span> <span class="s2">"trainable_parameters"</span><span class="p">:</span> <span class="n">trainable</span><span class="p">,</span>
+                        <span class="s2">"total_parameters"</span><span class="p">:</span> <span class="n">total</span><span class="p">,</span> <span class="s2">"history"</span><span class="p">:</span> <span class="n">history</span><span class="p">,</span> <span class="s2">"device"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">device</span><span class="p">)})</span>
+</pre></div>
+<textarea hidden id="code-10">def train_transformer(splits, root, mode, manifest):
+    import torch
+    from transformers import AutoTokenizer
+    seed_all()
+    device = torch.device(&quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;)
+    tokenizer = AutoTokenizer.from_pretrained(MODEL_ID)
+    model = make_model(mode).to(device)
+    trainable, total = parameter_counts(model)
+    train_loader = make_loader(splits[&quot;train&quot;], tokenizer, manifest[&quot;max_length&quot;],
+                               manifest[&quot;batch_size&quot;], shuffle=True)
+    val_loader = make_loader(splits[&quot;validation&quot;], tokenizer, manifest[&quot;max_length&quot;],
+                             manifest[&quot;batch_size&quot;])
+    optimizer = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad],
+                                   lr=LEARNING_RATES[mode], weight_decay=0.01)
+    history = []
+    start = time.perf_counter()
+    print(f&quot;{mode}: {trainable:,}/{total:,} trainable parameters | {device}&quot;)
+    for epoch in range(manifest[&quot;epochs&quot;]):
+        loss = train_epoch(model, train_loader, optimizer, device, mode)
+        history.append({&quot;epoch&quot;: epoch+1, &quot;train_loss&quot;: loss})
+        print(f&quot;Epoch {epoch+1}: mean training loss = {loss:.4f}&quot;)
+    scores = predict_loader(model, val_loader, device)
+    folder = Path(root) / mode
+    folder.mkdir(parents=True, exist_ok=True)
+    model.save_pretrained(folder / &quot;model&quot;, safe_serialization=True)
+    tokenizer.save_pretrained(folder / &quot;model&quot;)
+    return save_scores(root, mode, splits[&quot;validation&quot;], scores,
+                       {&quot;seconds&quot;: time.perf_counter()-start, &quot;trainable_parameters&quot;: trainable,
+                        &quot;total_parameters&quot;: total, &quot;history&quot;: history, &quot;device&quot;: str(device)})</textarea></div>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [11]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="11" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="n">results</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">ensure_models</span><span class="p">(</span><span class="n">splits</span><span class="p">,</span><span class="n">ROOT</span><span class="p">,</span><span class="n">manifest</span><span class="p">,</span><span class="n">modes</span><span class="o">=</span><span class="p">(</span><span class="s2">"tfidf"</span><span class="p">,</span><span class="s2">"frozen"</span><span class="p">,</span><span class="s2">"full"</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">results</span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="p">[[</span><span class="s2">"accuracy"</span><span class="p">,</span><span class="s2">"precision"</span><span class="p">,</span><span class="s2">"recall"</span><span class="p">,</span><span class="s2">"f1"</span><span class="p">,</span><span class="s2">"average_precision"</span><span class="p">]]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
+</pre></div>
+<textarea hidden id="code-11">results = lab.ensure_models(splits,ROOT,manifest,modes=(&quot;tfidf&quot;,&quot;frozen&quot;,&quot;full&quot;))
+print(pd.DataFrame(results).T[[&quot;accuracy&quot;,&quot;precision&quot;,&quot;recall&quot;,&quot;f1&quot;,&quot;average_precision&quot;]].round(4))</textarea></div>
+<p>This trains on identical eligible training records. Full fine-tuning can be slow on CPU. Checkpoints and validation scores are kept locally. No test scores are computed.</p>
+<button class="complete-button" type="button" data-complete="train"><span class="complete-box">✓</span><span>Mark lesson complete</span></button></section>
+<section class="lesson-section" id="compare" data-title="Compare validation performance and cost"><div class="section-kicker">Lesson 4.7</div><h2 class="lesson-heading">Compare validation performance and cost</h2><p class="section-summary">Interpret model results without assuming a winner.</p>
+<div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [12]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="12" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="n">rows</span> <span class="o">=</span> <span class="p">[</span><span class="n">lab</span><span class="o">.</span><span class="n">read_json</span><span class="p">(</span><span class="n">ROOT</span><span class="o">/</span><span class="n">m</span><span class="o">/</span><span class="s2">"result.json"</span><span class="p">)</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"tfidf"</span><span class="p">,</span><span class="s2">"frozen"</span><span class="p">,</span><span class="s2">"full"</span><span class="p">)]</span>
+<span class="n">table</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([{</span><span class="s2">"mode"</span><span class="p">:</span><span class="n">r</span><span class="p">[</span><span class="s2">"mode"</span><span class="p">],</span><span class="s2">"trainable"</span><span class="p">:</span><span class="n">r</span><span class="p">[</span><span class="s2">"trainable_parameters"</span><span class="p">],</span>
+                      <span class="s2">"seconds"</span><span class="p">:</span><span class="n">r</span><span class="p">[</span><span class="s2">"seconds"</span><span class="p">],</span><span class="o">**</span><span class="n">r</span><span class="p">[</span><span class="s2">"metrics"</span><span class="p">]}</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">])</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"mode"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">table</span><span class="p">[[</span><span class="s2">"trainable"</span><span class="p">,</span><span class="s2">"seconds"</span><span class="p">,</span><span class="s2">"f1"</span><span class="p">,</span><span class="s2">"average_precision"</span><span class="p">]]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
+<span class="n">fig</span><span class="p">,</span><span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span><span class="mi">3</span><span class="p">))</span>
+<span class="n">table</span><span class="p">[</span><span class="s2">"average_precision"</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="o">.</span><span class="n">bar</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">),</span><span class="n">title</span><span class="o">=</span><span class="s2">"Validation AP"</span><span class="p">)</span>
+<span class="n">table</span><span class="p">[</span><span class="s2">"trainable"</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="o">.</span><span class="n">bar</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span><span class="n">logy</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span><span class="n">title</span><span class="o">=</span><span class="s2">"Trainable parameters"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+<textarea hidden id="code-12">rows = [lab.read_json(ROOT/m/&quot;result.json&quot;) for m in (&quot;tfidf&quot;,&quot;frozen&quot;,&quot;full&quot;)]
+table = pd.DataFrame([{&quot;mode&quot;:r[&quot;mode&quot;],&quot;trainable&quot;:r[&quot;trainable_parameters&quot;],
+                      &quot;seconds&quot;:r[&quot;seconds&quot;],**r[&quot;metrics&quot;]} for r in rows]).set_index(&quot;mode&quot;)
+print(table[[&quot;trainable&quot;,&quot;seconds&quot;,&quot;f1&quot;,&quot;average_precision&quot;]].round(4))
+fig,ax = plt.subplots(1,2,figsize=(9,3))
+table[&quot;average_precision&quot;].plot.bar(ax=ax[0],ylim=(0,1),title=&quot;Validation AP&quot;)
+table[&quot;trainable&quot;].plot.bar(ax=ax[1],logy=True,title=&quot;Trainable parameters&quot;)
+plt.tight_layout()
+plt.show()</textarea></div>
+<p><strong>Try it:</strong> explain why lower training loss need not mean higher validation F1. Compare which parameters learn in each method. Experiment with training size or learning rate in a separate directory. The next module adds a fourth model with low-rank adaptation.</p>
+<button class="complete-button" type="button" data-complete="compare"><span class="complete-box">✓</span><span>Mark lesson complete</span></button></section><nav class="module-transition" aria-label="Adjacent modules"><a href="transformer.html"><small>Previous module</small><strong>3 · Inside the Transformer</strong></a><a href="lora.html"><small>Next module</small><strong>5 · Parameter-efficient fine-tuning</strong></a></nav>
+<footer class="footer">Beyond the Black Box · An independent learning and research project. Not affiliated with NVIDIA, PyTorch or Google Colab.</footer>
+</main>
+<aside class="rightbar"><div class="rightbar-title">On this page</div><nav class="outline" aria-label="Page contents"><a href="#setup" data-outline="setup">Set up the experiment</a><a href="#head" data-outline="head">From encoder to classifier</a><a href="#loss" data-outline="loss">Softmax and cross-entropy</a><a href="#batch" data-outline="batch">Dataset, DataLoader and collator</a><a href="#freeze" data-outline="freeze">Frozen encoder and full fine-tuning</a><a href="#train" data-outline="train">Implement one training epoch</a><a href="#compare" data-outline="compare">Compare validation performance and cost</a></nav><div class="rightbar-note">Run the notebook locally or with Colab. Code outputs are computed when you run the cells.<a href="notebooks/04_train_safety_classifier.ipynb" download>Download .ipynb</a></div></aside>
+</div>
+<script>
+const sections = [...document.querySelectorAll('.lesson-section')];
+const navLinks = [...document.querySelectorAll('[data-section]')];
+const outlineLinks = [...document.querySelectorAll('[data-outline]')];
+const key = 'btbb-lab01-module4-completed-v1';
+let completed = new Set();
+try { const stored = JSON.parse(localStorage.getItem(key)||'[]'); if(Array.isArray(stored)) completed = new Set(stored.filter(id=>sections.some(s=>s.id===id))); } catch {}
+function updateProgress(){
+  document.querySelectorAll('[data-complete]').forEach(b=>{
+    const done=completed.has(b.dataset.complete);
+    b.classList.toggle('done',done); b.setAttribute('aria-pressed',String(done));
+    b.querySelector('span:last-child').textContent=done?'Lesson completed':'Mark lesson complete';
+  });
+  navLinks.forEach(a=>a.classList.toggle('done',completed.has(a.dataset.section)));
+  document.querySelector('#progress-count').textContent=completed.size+'/'+sections.length;
+  document.querySelector('#progress-fill').style.width=(completed.size/sections.length*100)+'%';
+  try {localStorage.setItem(key,JSON.stringify([...completed]));} catch {}
+}
+document.querySelectorAll('[data-complete]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.complete;completed.has(id)?completed.delete(id):completed.add(id);updateProgress();}));
+updateProgress();
+function setActive(id){navLinks.forEach(a=>{let current=a.dataset.section===id;a.classList.toggle('active',current);if(current)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});outlineLinks.forEach(a=>a.classList.toggle('active',a.dataset.outline===id));}
+function trackSection(){let active=sections[0].id;for(const s of sections){if(s.getBoundingClientRect().top<=140)active=s.id;else break;}setActive(active);}
+window.addEventListener('scroll',trackSection,{passive:true});trackSection();
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{const source=document.getElementById('code-'+b.dataset.copy).value;try{await navigator.clipboard.writeText(source);}catch{const ta=document.createElement('textarea');ta.value=source;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();}b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1200);}));
+const sidebar=document.querySelector('#sidebar'), overlay=document.querySelector('#overlay'), menuBtn=document.querySelector('#menu-btn');
+function menu(open){sidebar.classList.toggle('open',open);overlay.classList.toggle('open',open);menuBtn.setAttribute('aria-expanded',open);}
+menuBtn.addEventListener('click',()=>menu(!sidebar.classList.contains('open')));overlay.addEventListener('click',()=>menu(false));navLinks.forEach(a=>a.addEventListener('click',()=>menu(false)));
+const search=document.querySelector('#search'), results=document.querySelector('#search-results'), wrap=document.querySelector('#search-wrap');
+function renderSearch(){let q=search.value.trim().toLowerCase();results.replaceChildren();const found=sections.filter(s=>!q||s.innerText.toLowerCase().includes(q));for(const s of found){const a=document.createElement('a');a.href='#'+s.id;a.textContent=s.dataset.title;a.addEventListener('click',()=>{results.hidden=true;wrap.classList.remove('open');search.value='';search.blur();menu(false);});results.appendChild(a);}if(!found.length){const p=document.createElement('p');p.textContent='No matching lessons.';results.appendChild(p);}results.hidden=false;}
+document.querySelector('#search-box').addEventListener('click',()=>{wrap.classList.add('open');search.focus();renderSearch();});
+search.addEventListener('input',renderSearch);search.addEventListener('focus',renderSearch);
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();wrap.classList.add('open');search.focus();renderSearch();}if(e.key==='Escape'){results.hidden=true;wrap.classList.remove('open');search.blur();menu(false);}});
+document.addEventListener('click',e=>{if(!wrap.contains(e.target)){results.hidden=true;wrap.classList.remove('open');}});
+</script>
+</body>
+</html>
