@@ -10,6 +10,7 @@ Build and evaluate a text safety classifier using NVIDIA's [Aegis AI Content Saf
 | --- | --- | --- |
 | 1 · Dataset engineering | [Notebook](notebooks/01_dataset_exploration.ipynb) | [Open in Colab](https://colab.research.google.com/github/Beier-H/beyond-the-black-box/blob/main/notebooks/01_dataset_exploration.ipynb) |
 | 2 · Statistical ML baseline | [Notebook](notebooks/02_statistical_ml_baseline.ipynb) | [Open in Colab](https://colab.research.google.com/github/Beier-H/beyond-the-black-box/blob/main/notebooks/02_statistical_ml_baseline.ipynb) |
+| 3 · Inside the Transformer | [Notebook](notebooks/03_inside_the_transformer.ipynb) | [Open in Colab](https://colab.research.google.com/github/Beier-H/beyond-the-black-box/blob/main/notebooks/03_inside_the_transformer.ipynb) |
 
 ## Learn by doing
 
@@ -24,7 +25,7 @@ The notebooks are independently runnable and contain setup cells. Actual results
 
 - [x] Dataset engineering
 - [x] Statistical ML baseline
-- [ ] Inside the Transformer
+- [x] Inside the Transformer
 - [ ] Train a safety classifier
 - [ ] Parameter-efficient fine-tuning with LoRA
 - [ ] Evaluation and threshold optimization
@@ -33,7 +34,7 @@ The notebooks are independently runnable and contain setup cells. Actual results
 
 ## Tutorial website
 
-This repository also contains the static tutorial pages (`index.html` and `baseline.html`) and the notebooks they render. To preview the full tutorial site locally, clone the repository, run `python -m http.server 8000` from the root, and open `http://localhost:8000`.
+This repository also contains the static tutorial pages (`index.html`, `baseline.html`, and `transformer.html`) and the notebooks they render. To preview the full tutorial site locally, clone the repository, run `python -m http.server 8000` from the root, and open `http://localhost:8000`.
 
 To publish the static site using GitHub Pages, go to **Settings → Pages**, choose **Deploy from a branch**, select **main** and **/(root)**, then Save. The public GitHub notebook links above work independently of Pages.
 
