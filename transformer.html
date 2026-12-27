@@ -557,15 +557,33 @@ print(&quot;Final MSE:&quot;, history[-1])</textarea></div>
 <button class="complete-button" type="button" data-complete="learn-qkv"><span class="complete-box">✓</span><span>Mark lesson complete</span></button></section>
 <section class="lesson-section" id="transformer-block" data-title="Multi-head attention and Transformer blocks"><div class="section-kicker">Lesson 3.6</div><h2 class="lesson-heading">Multi-head attention and Transformer blocks</h2><p class="section-summary">Trace the tensor dimensions through a complete encoder layer.</p>
 <h3>Why multiple heads?</h3>
-<p>Instead of one attention calculation, a Transformer uses several heads in parallel. Each head projects features into a smaller representation space. Different heads may learn different useful interactions, but they do not have predefined roles such as grammar or sentiment.</p>
-<p>For hidden dimension $d=768$ and $h=12$ heads, each head has dimension $d_k=d_v=64$.</p>
-<div class="math-display">$$\operatorname{head}_i
-=\operatorname{softmax}\left(\frac{Q_iK_i^\top}{\sqrt{d_k}}\right)V_i$$</div>
-<div class="math-display">$$\operatorname{MultiHead}(X)
-=\operatorname{Concat}(\operatorname{head}_1,\ldots,\operatorname{head}_h)W_O$$</div>
-<p>The output projection $W_O$ mixes the concatenated head features.</p>
-<h3>Reshape the heads</h3>
-<p>A real implementation can use one large linear layer for each of Q, K, and V, then split the last dimension into heads. The following demonstrates the tensor layout using random numbers.</p>
+<p>DistilBERT is not just a tokenizer or an embedding dictionary: it is a complete pretrained encoder containing six Transformer layers.</p>
+<p>Before we look inside a layer, distinguish three things:</p>
+<ul>
+<li><strong>Architecture (designed before training):</strong> 768 features per token, 12 attention heads per layer, six layers, and the operations connecting them.</li>
+<li><strong>Parameters (learned during pretraining):</strong> token and position embeddings, attention projection matrices, feed-forward weights, and normalization parameters. Loading DistilBERT gives us these learned numbers.</li>
+<li><strong>Forward-pass results (calculated for each input):</strong> token IDs, contextual vectors, Q, K, V, attention weights, and layer outputs. These change when the input changes, even when the model's parameters stay fixed.</li>
+</ul>
+<h4>What is an attention head?</h4>
+<p>One head performs the entire self-attention calculation we just learned: project the input into Q, K, V, calculate attention weights, and use them to combine value vectors. Every head can consider <strong>all valid token positions</strong> in the same sentence. Heads are not assigned to specific word pairs or types of relationships.</p>
+<p>Each head has its own learned projections, so it can extract different information from the same input. For example, one head might learn to connect pronouns with nouns, while another focuses on nearby words.</p>
+<h4>From 768 features to 12 heads</h4>
+<p>Let $X\in\mathbb{R}^{T\times768}$ be the input to one layer, where $T$ is the number of token positions. DistilBERT uses $h=12$ heads, so each head has dimension</p>
+<div class="math-display">$$d_k=d_v=\frac{768}{12}=64.$$</div>
+<p>Each head receives the <strong>entire 768-dimensional token vector</strong>, not just 64 of its original features. Head $i$ uses its own $W_Q^{(i)},W_K^{(i)},W_V^{(i)}\in\mathbb{R}^{768\times64}$ (biases omitted):</p>
+<div class="math-display">$$Q_i=XW_Q^{(i)},\qquad K_i=XW_K^{(i)},\qquad V_i=XW_V^{(i)}$$</div>
+<div class="math-display">$$\operatorname{head}_i=\operatorname{softmax}\left(\frac{Q_iK_i^\top}{\sqrt{64}}\right)V_i
+\in\mathbb{R}^{T\times64}.$$</div>
+<p>All 12 heads operate in parallel, producing 12 different 64-feature representations for every token.</p>
+<h4>Combine the heads and apply the output projection</h4>
+<p>Concatenate the 12 results along the feature dimension to recover 768 features:</p>
+<div class="math-display">$$C=\operatorname{Concat}(\operatorname{head}_1,\ldots,\operatorname{head}_{12})\in\mathbb{R}^{T\times768}$$</div>
+<div class="math-display">$$\operatorname{MultiHead}(X)=CW_O,\qquad W_O\in\mathbb{R}^{768\times768}.$$</div>
+<p>$W_O$ is another learned weight matrix. Concatenation puts the head outputs side by side; $W_O$ then learns how to mix their features into one representation. For example, if two toy heads give $[2,1]$ and $[3,4]$, concatenation gives $[2,1,3,4]$. An output projection could produce $[5,5,-1,-3]$ by learning to combine their sums and differences. Real projection weights are learned, not chosen by hand.</p>
+<p>The number of heads is a <strong>hyperparameter</strong> chosen before training. More heads at a fixed hidden size means fewer features per head, not automatically better results. Researchers compare validation performance and computational cost. Gradient descent learns the weights, not the number of heads.</p>
+<h4>Reshape the heads</h4>
+<p>In practice, the model computes all 12 projections together using a large linear layer for Q, K and V separately. It then splits each <strong>projected</strong> vector into heads for parallel attention. This is not a new tokenization step.</p>
+<p>The code below uses smaller dimensions and random Q, K, V tensors to demonstrate this layout. The random output layer is also for illustration, not a pretrained DistilBERT layer.</p>
 <div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [12]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="12" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="n">B</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">h</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">2</span>
 <span class="n">dk</span> <span class="o">=</span> <span class="n">d</span> <span class="o">//</span> <span class="n">h</span>
 <span class="n">q</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span>
@@ -607,26 +625,38 @@ for name, t in [(&quot;Q&quot;, q), (&quot;Per-head Q&quot;, qh), (&quot;Scores&
                 (&quot;Per-head output&quot;, head_outputs), (&quot;Combined&quot;, combined),
                 (&quot;After output projection&quot;, output)]:
     print(name, tuple(t.shape))</textarea></div>
-<p>For a batch of size $B$, sequence length $T$, hidden dimension $d$, and $h$ heads:</p>
+<h4>Follow the shapes in the code</h4>
+<p>In the example above, $B=2$ sentences, $T=5$ token positions, $d=8$ features and $h=2$ heads. Each head therefore has $d_k=4$ features.</p>
 <ul>
-<li>Q, K, V before splitting: $(B,T,d)$.</li>
-<li>Each projected tensor after splitting: $(B,h,T,d_k)$.</li>
-<li>All attention weights: $(B,h,T,T)$.</li>
-<li>Concatenated output: $(B,T,d)$.</li>
+<li><code>reshape(B, T, h, dk)</code>: splits the 8 projected features into two groups of 4.</li>
+<li><code>transpose(1, 2)</code>: reorganizes $(2,5,2,4)$ into $(2,2,5,4)$ so each sentence and head has its own $5\times4$ matrix. <code>map(split_heads, (q, k, v))</code> applies this split to all three tensors.</li>
+<li><code>qh @ kh.transpose(-2, -1)</code>: computes a $5\times5$ score matrix for each head in each sentence, giving shape $(2,2,5,5)$.</li>
+<li><code>weights @ vh</code>: each token collects information from value vectors, giving $(2,2,5,4)$.</li>
+<li><code>transpose(1, 2).reshape(B, T, d)</code>: joins the heads back into $(2,5,8)$.</li>
+<li><code>nn.Linear(d, d)(combined)</code>: applies the toy output projection. The shape stays $(2,5,8)$.</li>
 </ul>
-<p>The $T\times T$ score matrix explains why standard attention computation grows quadratically with sequence length.</p>
+<p>The same operations in DistilBERT use 768 features, 12 heads and 64 features per head. Standard attention forms a $T\times T$ score matrix per head, so this computation grows quadratically with sequence length.</p>
 <h3>A Transformer layer has more than attention</h3>
-<p>DistilBERT&#x27;s encoder layers combine multi-head self-attention with a position-wise feed-forward network (FFN), residual connections, dropout and layer normalization.</p>
-<p>Conceptually (omitting dropout for clarity):</p>
-<div class="math-display">$$U=\operatorname{LayerNorm}(X+\operatorname{MultiHead}(X))$$</div>
-<div class="math-display">$$\operatorname{FFN}(U)=\operatorname{GELU}(UW_1+b_1)W_2+b_2$$</div>
-<div class="math-display">$$Y=\operatorname{LayerNorm}(U+\operatorname{FFN}(U))$$</div>
+<p>Self-attention updates each token using information from other tokens. A complete layer then processes those new features.</p>
+<h4>1. Residual connection + LayerNorm</h4>
+<div class="math-display">$$U=\operatorname{LayerNorm}\left(X+\operatorname{MultiHead}(X)\right)$$</div>
 <ul>
-<li><strong>Residual connections:</strong> Add the layer input back to the transformed output, improving information and gradient flow.</li>
-<li><strong>Layer normalization:</strong> Rescale features within a token vector using its mean and variance, with learned scale and shift.</li>
-<li><strong>FFN:</strong> Apply a nonlinear MLP to each token separately, with shared weights for every position. Attention mixes information across positions; the FFN transforms features within each position.</li>
+<li><strong>Residual connection:</strong> Add the original $X$ back to the attention result. Rather than replacing the previous token representation completely, the layer learns an update to it. This also gives gradients a more direct path during backpropagation.</li>
+<li><strong>Layer normalization:</strong> For each token, normalize its 768 features using their mean and variance, then apply a learned scale and shift. This helps keep feature scales stable as we stack layers.</li>
 </ul>
-<p>Both input and output have shape $(B,T,d)$, allowing multiple layers to be stacked. DistilBERT has six encoder layers. Other Transformer families may arrange normalization and residuals differently.</p>
+<p>For a token vector $u$ with feature mean $\mu$ and variance $s^2$,</p>
+<div class="math-display">$$\operatorname{LayerNorm}(u)=\gamma\odot\frac{u-\mu}{\sqrt{s^2+\epsilon}}+\beta.$$</div>
+<p>The scale $\gamma$ and shift $\beta$ are learned during training. The mean and variance are calculated from the current token vector.</p>
+<h4>2. Feed-forward network (FFN)</h4>
+<p>Attention mixes information <strong>between tokens</strong>. The FFN instead transforms features <strong>within each token</strong> independently, using the same small neural network at every position.</p>
+<div class="math-display">$$\operatorname{FFN}(U)=\operatorname{GELU}(UW_1+b_1)W_2+b_2$$</div>
+<p>In DistilBERT, the first linear layer expands each token from 768 to 3072 features, GELU adds nonlinearity, and the second linear layer returns it to 768 features. This lets the model learn more complex combinations of the contextual information collected by attention.</p>
+<h4>3. Another residual connection + LayerNorm</h4>
+<div class="math-display">$$Y=\operatorname{LayerNorm}\left(U+\operatorname{FFN}(U)\right)$$</div>
+<p>This is the output of one complete encoder layer. Dropout is omitted from these equations for clarity; it is active in training mode and disabled in evaluation mode.</p>
+<h4>Stack six encoder layers</h4>
+<p>Each layer takes $(B,T,768)$ and returns $(B,T,768)$, so the next layer can directly use its output. DistilBERT repeats this block six times, with 12 heads in each layer and distinct learned parameters in every layer.</p>
+<p>Each layer uses its saved pretrained parameters to compute new representations for the current input.</p>
 <div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [13]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="13" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="c1"># Inspect the actual pretrained model rather than assuming shapes.</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">config</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"Selected first-layer parameter shapes:"</span><span class="p">)</span>
@@ -640,11 +670,29 @@ print(&quot;Selected first-layer parameter shapes:&quot;)
 for name, p in model.named_parameters():
     if name.startswith(&quot;transformer.layer.0.&quot;) and (&quot;weight&quot; in name):
         print(name, tuple(p.shape))</textarea></div>
-<p>Look for <code>q_lin</code>, <code>k_lin</code>, <code>v_lin</code>, the attention output projection, layer normalization and the FFN&#x27;s two linear layers. The pretrained model&#x27;s architecture defines the shape of each stored parameter.</p>
+<h4>Find these components in the actual pretrained model</h4>
+<p>The printed configuration describes the architecture: <code>dim=768</code> is the token representation size, <code>hidden_dim=3072</code> is the FFN's intermediate size, <code>n_heads=12</code> and <code>n_layers=6</code>.</p>
+<p>The named parameters reveal the actual learned matrices in the first layer:</p>
+<ul>
+<li><code>q_lin</code>, <code>k_lin</code>, <code>v_lin</code>: three $(768,768)$ matrices, each containing projections for all 12 heads.</li>
+<li><code>out_lin</code>: the $(768,768)$ output projection $W_O$.</li>
+<li><code>ffn.lin1</code> and <code>ffn.lin2</code>: weights of shapes $(3072,768)$ and $(768,3072)$.</li>
+<li>Layer normalization weights: one learned scale per feature, shape $(768,)$.</li>
+</ul>
+<p>PyTorch stores linear weights as (output features, input features), the transpose of our row-vector formula convention. The code prints shapes, not the matrices' values.</p>
+<p>Unlike the random toy layers, <code>AutoModel.from_pretrained()</code> loads the weights already learned during pretraining. We do not have to train DistilBERT from scratch.</p>
 <button class="complete-button" type="button" data-complete="transformer-block"><span class="complete-box">✓</span><span>Mark lesson complete</span></button></section>
 <section class="lesson-section" id="pretrained" data-title="Inside a pretrained forward pass"><div class="section-kicker">Lesson 3.7</div><h2 class="lesson-heading">Inside a pretrained forward pass</h2><p class="section-summary">Inspect contextual embeddings, real attention maps and sentence representations.</p>
 <h3>Run DistilBERT on harmless inputs</h3>
-<p>We already loaded a pretrained encoder. Move every tensor to the same device as the model. Use evaluation mode and <code>torch.no_grad()</code> because we are not updating parameters. Request hidden states and attention matrices so we can inspect them.</p>
+<p>Now put the pieces together: text becomes token IDs, which are used to look up token and position embeddings. The six pretrained encoder layers then perform multi-head attention, residual connections, normalization and FFN transformations.</p>
+<p>This is a <strong>forward pass</strong>, not training. The pretrained parameters stay unchanged; the representations and attention weights are computed for the current input.</p>
+<ul>
+<li><code>model.eval()</code>: switches to evaluation mode, disabling dropout.</li>
+<li><code>t.to(device)</code>: moves the input tensors to the same device as the model.</li>
+<li><code>torch.no_grad()</code>: avoids building the gradient computation graph because we are only inspecting outputs.</li>
+<li><code>**inputs</code>: passes the input IDs and attention mask to the model as named arguments.</li>
+<li><code>output_hidden_states=True</code> and <code>output_attentions=True</code>: ask the model to return intermediate representations and attention maps.</li>
+</ul>
 <div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [14]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="14" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="n">model</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>
 <span class="n">inputs</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">t</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">device</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">batch</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
 <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
@@ -676,9 +724,16 @@ print(&quot;Attention tensors:&quot;, len(outputs.attentions))
 print(&quot;First layer attention:&quot;, tuple(outputs.attentions[0].shape))
 assert outputs.last_hidden_state.shape[:2] == inputs[&quot;input_ids&quot;].shape
 assert len(outputs.attentions) == model.config.n_layers</textarea></div>
-<p>The hidden-state tuple contains the embedding output followed by the output of each encoder layer. The attention tuple contains one matrix per layer, with all heads and batch examples.</p>
-<h3>Inspect an actual attention map</h3>
-<p>We plot one head from the first layer for the first input. Real tokens are retained; padding is removed only for visualization. Compare different heads and layers.</p>
+<h4>Understand the output</h4>
+<ul>
+<li>Input IDs $(2,10)$: two sentences, each padded to ten token positions.</li>
+<li>Final hidden states $(2,10,768)$: one 768-feature contextual vector per token position, after all six layers.</li>
+<li>Seven hidden-state tensors: the initial embedding output (index 0), then outputs from layers 1 through 6.</li>
+<li>Six attention tensors: one per encoder layer. Each has shape $(2,12,10,10)$ — sentences, heads, query positions, key positions.</li>
+</ul>
+<p>Both sentences use the same pretrained parameters, but attention is computed independently within each sentence. They do not attend to one another.</p>
+<h4>Inspect an actual attention map</h4>
+<p>We select one sentence, one layer and one head. Each row shows how a query token distributes attention across key positions in its own sentence. Darker cells indicate larger weights. Padding is excluded from the plot. Change the head or layer index to compare different patterns.</p>
 <div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [15]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="15" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="n">layer</span><span class="p">,</span> <span class="n">head</span><span class="p">,</span> <span class="n">example</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span>
 <span class="n">valid_positions</span> <span class="o">=</span> <span class="n">inputs</span><span class="p">[</span><span class="s2">"attention_mask"</span><span class="p">][</span><span class="n">example</span><span class="p">]</span><span class="o">.</span><span class="n">bool</span><span class="p">()</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span>
 <span class="n">labels</span> <span class="o">=</span> <span class="n">tokenizer</span><span class="o">.</span><span class="n">convert_ids_to_tokens</span><span class="p">(</span>
@@ -716,9 +771,10 @@ ax.set_title(f&quot;Layer {layer + 1}, head {head + 1}&quot;)
 fig.colorbar(im, ax=ax)
 plt.tight_layout()
 plt.show()</textarea></div>
-<p>Attention is an internal weighting mechanism. A high attention weight does not by itself prove that a specific token caused a prediction. Explanation and robustness require separate experiments.</p>
+<p>Attention weights control how value vectors are combined. A large weight is not, by itself, proof that a token caused a safety prediction.</p>
 <h3>Does the meaning of a word depend on context?</h3>
-<p>Compare the same token &quot;bank&quot; in two different contexts, placing it at the same token position. The embedding lookup and position are the same; the surrounding tokens differ.</p>
+<p>Consider "The bank holds money" and "The bank borders a river." The word "bank" has the same token ID and appears at the same position, so its initial embedding representation is the same.</p>
+<p>Both sentences pass independently through the same six pretrained layers. Because the surrounding tokens differ, self-attention can collect different information for "bank" in the two sentences. We compare its two 768-dimensional vectors after the embedding step and after each layer using cosine similarity.</p>
 <div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [16]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="16" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="n">contexts</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"The bank holds money."</span><span class="p">,</span> <span class="s2">"The bank borders a river."</span><span class="p">]</span>
 <span class="n">context_batch</span> <span class="o">=</span> <span class="n">tokenizer</span><span class="p">(</span>
     <span class="n">contexts</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">return_tensors</span><span class="o">=</span><span class="s2">"pt"</span>
@@ -756,13 +812,15 @@ for layer_number, hidden in enumerate(context_outputs.hidden_states):
     b = hidden[1, positions[1, 1]]
     similarity = F.cosine_similarity(a, b, dim=0).item()
     print(f&quot;Layer {layer_number}: cosine = {similarity:.4f}&quot;)</textarea></div>
-<p>The initial similarity should be near 1 because token ID and position match in evaluation mode. Later layers have the opportunity to produce different representations. The exact similarity values are measured when you run the model, not given in advance.</p>
-<h3>From token representations to one document vector</h3>
-<p>To perform prompt-level classification, we need a fixed-size representation for the entire prompt. Two common strategies are the first special token vector and masked mean pooling.</p>
-<p>For hidden states $H\in\mathbb{R}^{B\times T\times d}$ and mask $m_{it}\in\{0,1\}$, masked mean pooling is</p>
-<div class="math-display">$$r_i=\frac{\sum_{t=1}^{T}m_{it}H_{it}}{\sum_{t=1}^{T}m_{it}}
-\in\mathbb{R}^{d}$$</div>
-<p>This version includes valid special tokens but excludes padding. The first-token vector is another option; neither is guaranteed to be the best representation for a new task.</p>
+<p>At index 0, cosine similarity is approximately 1 because token ID and position match. In later layers, different surrounding words can lead to different vector directions. Similarity need not decrease monotonically; a value below 1 indicates that the vectors are no longer pointing in exactly the same direction.</p>
+<p>This illustrates contextual representation: the numerical representation of "bank" is no longer determined only by its vocabulary entry. The observed differences are measurements, not manually assigned word meanings.</p>
+<h4>From token representations to one document vector</h4>
+<p>Our project predicts the safety of an entire prompt, not an individual token. We need a fixed-length representation of each prompt, no matter how many words it has.</p>
+<p>One option is <strong>masked mean pooling</strong>: average the final token vectors but ignore padding. For hidden states $H\in\mathbb{R}^{B\times T\times d}$ and mask $m_{it}\in\{0,1\}$,</p>
+<div class="math-display">$$r_i=\frac{\sum_{t=1}^{T}m_{it}H_{it}}{\sum_{t=1}^{T}m_{it}}\in\mathbb{R}^{d}.$$</div>
+<p>Multiplying by the mask makes padded positions contribute zero, and dividing by the count of valid positions gives their mean. This version includes valid special tokens.</p>
+<p>Another option is to take the final contextual vector of the first special token <code>[CLS]</code>. Because it passed through attention too, it can carry information about other tokens in the sequence.</p>
+<p>Both methods transform $(B,T,768)$ into $(B,768)$: one vector per prompt. Which works better for our task is an empirical question.</p>
 <div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [17]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="17" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="n">hidden</span> <span class="o">=</span> <span class="n">outputs</span><span class="o">.</span><span class="n">last_hidden_state</span>
 <span class="n">mask</span> <span class="o">=</span> <span class="n">inputs</span><span class="p">[</span><span class="s2">"attention_mask"</span><span class="p">]</span><span class="o">.</span><span class="n">unsqueeze</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">hidden</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span>
 <span class="n">pooled</span> <span class="o">=</span> <span class="p">(</span><span class="n">hidden</span> <span class="o">*</span> <span class="n">mask</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">dim</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="n">mask</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">dim</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">clamp_min</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
@@ -781,11 +839,17 @@ print(&quot;Masked means:&quot;, tuple(pooled.shape))
 print(&quot;First-token vectors:&quot;, tuple(cls_vectors.shape))
 assert pooled.shape == (len(texts), model.config.dim)</textarea></div>
 <h3>Connect back to logistic regression</h3>
-<p>The last step of our eventual safety classifier can be a linear layer applied to a document representation $r$:</p>
-<div class="math-display">$$z=w^\top r+b,\qquad p=\sigma(z)$$</div>
-<p>This is the same sigmoid and binary cross-entropy setup you learned in Module 2. The main improvement we want to test is whether learned contextual features outperform sparse TF-IDF features.</p>
-<p>Another common implementation uses two output logits with softmax and cross-entropy; we will distinguish these approaches in Module 4.</p>
-<p><strong>Important:</strong> Base DistilBERT does not contain a learned safety head. Random classifier weights would produce arbitrary scores. We must train a classifier on labeled data before interpreting scores as estimated safety probabilities.</p>
+<p>After the encoder and pooling steps, each prompt is represented by a 768-dimensional vector $r$. A simple binary classification head produces a logit and an estimated probability:</p>
+<div class="math-display">$$z=w^\top r+b,\qquad p=\sigma(z).$$</div>
+<p>This is essentially the logistic regression from Module 2, but it now uses contextual features rather than TF-IDF counts. We can also use two logits with softmax and cross-entropy, as we will see in Module 4.</p>
+<p><strong>What is already trained, and what do we need to train?</strong></p>
+<ul>
+<li><strong>Pretrained encoder:</strong> DistilBERT already contains embeddings, all six Transformer layers and their learned weights. It has learned useful language representations, not our specific Aegis safety labels.</li>
+<li><strong>New classification head:</strong> We must train it on labeled safe/unsafe prompts so its output becomes useful for this task.</li>
+<li><strong>Fine-tuning:</strong> We can keep the pretrained encoder frozen and train only the classifier, or adapt some or all encoder parameters using the safety classification loss. LoRA is a parameter-efficient adaptation method we will examine later.</li>
+</ul>
+<p>During training, the forward pass produces predictions, the loss compares them with the labels, and backpropagation computes gradients for the trainable parameters. The optimizer updates those parameters. During evaluation, we use the learned parameters without updating them.</p>
+<p>The code below only demonstrates the output shape of a newly initialized head. Its scores are arbitrary, <strong>not</strong> meaningful safety probabilities.</p>
 <div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [18]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="18" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="c1"># Demonstrate the output shape ONLY with an untrained head.</span>
 <span class="n">head</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">dim</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">device</span><span class="p">)</span>
 <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
