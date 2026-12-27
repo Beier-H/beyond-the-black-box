@@ -91,6 +91,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 @media(max-width:1000px){:root{--sidebar:228px}.layout{grid-template-columns:var(--sidebar) minmax(0,1fr)}.rightbar{display:none}.top-middle{display:none}.search-wrap{width:300px}.brand{font-size:18px}main{padding-top:30px}}
 @media(max-width:700px){:root{--header:60px}.site-header{gap:10px;padding:0 14px}.menu-button{display:block}.brand{font-size:17px;gap:7px}.brand-mark{width:26px;height:26px}.search-wrap{width:40px;flex:0 0 40px}.search-box{padding:10px;justify-content:center}.search-box input,.search-box .key{display:none}.search-wrap.open{position:absolute;left:12px;right:12px;width:auto;z-index:40}.search-wrap.open .search-box input{display:block}.search-wrap.open .search-box{background:white}.layout{display:block}.sidebar{display:none;position:fixed;width:min(310px,87vw);top:var(--header);bottom:0;left:0;z-index:25;box-shadow:6px 0 24px #182e2b15}.sidebar.open{display:block}.overlay.open{display:block;position:fixed;inset:var(--header) 0 0;background:#142e2c44;z-index:24}main{padding:22px 20px 50px}.breadcrumb{margin-bottom:18px}.lead{font-size:17px}.action-strip{gap:7px}.action{font-size:13px;padding:8px 10px}.flow{grid-template-columns:1fr 17px 1fr 17px 1fr}.flow-node{padding:11px 5px;min-height:83px}.flow-node b{font-size:12px}.flow-node span{font-size:11px}.lesson-heading{font-size:25px}.highlight pre{font-size:12px}.callout{padding:13px 15px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+.chapter-intro{margin:24px 0 30px}.chapter-intro h2{font-size:24px;line-height:1.4;margin:26px 0 10px;letter-spacing:-.025em}.chapter-intro h3{font-size:18px;line-height:1.35;margin:22px 0 8px}.chapter-intro p{margin:10px 0 14px;line-height:1.75}.chapter-intro ul,.chapter-intro ol{padding-left:23px;margin:12px 0 18px}.chapter-intro li{padding-left:3px;margin:6px 0}
 </style>
 <style>.math-display{overflow-x:auto;padding:8px 0;margin:12px 0;text-align:center}.lesson-section h3{line-height:1.35}.module-transition{display:grid;gap:10px}</style>
 <script>window.MathJax={tex:{inlineMath:[['$','$']],displayMath:[['$$','$$']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script>
@@ -115,18 +116,50 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <div class="breadcrumb"><a href="#top">Tutorials</a><span class="slash">/</span><span>LLM Content Safety</span><span class="slash">/</span><span>Train a safety classifier</span></div>
 <div class="eyebrow">Module 4 · Train a safety classifier</div>
 <h1>Train a safety classifier</h1>
-<p class="lead">Train DistilBERT from cross-entropy to frozen and full fine-tuning.</p>
+<p class="lead">Turn pretrained language representations into a safety classifier, then compare which training strategy works best.</p>
 <div class="meta"><span>Beginner</span><span>GPU recommended</span><span>Python · PyTorch</span><span>Colab</span></div>
 <div class="action-strip"><a class="action primary" id="colab" href="https://colab.research.google.com/github/Beier-H/beyond-the-black-box/blob/main/notebooks/04_train_safety_classifier.ipynb" target="_blank" rel="noopener"><span class="colab-symbol" aria-hidden="true">◎</span>Open in Colab</a><a class="action" id="download" href="notebooks/04_train_safety_classifier.ipynb" download="04_train_safety_classifier.ipynb"><span class="download-symbol" aria-hidden="true">↓</span>Download notebook</a><a class="action" href="https://huggingface.co/datasets/nvidia/Aegis-AI-Content-Safety-Dataset-2.0" target="_blank" rel="noopener">Dataset card</a></div>
 <p class="action-hint" id="colab-hint">Open the notebook directly in Colab, or <a href="https://github.com/Beier-H/beyond-the-black-box/blob/main/notebooks/04_train_safety_classifier.ipynb" target="_blank" rel="noopener">view its source on GitHub</a>.</p>
-<div class="callout"><strong>What you will learn</strong><ul><li>Convert contextual features into two logits.</li><li>Connect the two class logits to Module 2&#x27;s sigmoid.</li><li>Create dynamic mini-batches of token IDs and labels.</li><li>Choose which weights are updated.</li><li>Read the real forward, backward, and optimizer loop.</li><li>Interpret model results without assuming a winner.</li></ul></div>
+<div class="chapter-intro">
+<h2>Why are we training a model?</h2>
+<p>In Module 2, we built a classifier using TF-IDF and logistic regression. In Module 3, we learned how DistilBERT turns text into contextual vectors. Now we want to combine these ideas: <strong>use a pretrained model's language representations to classify an entire prompt as safe or unsafe.</strong></p>
+<p>For example, "How can schools prevent bullying?" mentions a sensitive topic, but its intent is prevention. A classifier should consider the context rather than flagging every occurrence of a particular word.</p>
+<p>DistilBERT already knows how to produce contextual vectors. What it does not yet have is a classification head trained on the Aegis safety labels. Our job is to learn that decision function from labeled examples, not to pretrain another language model or predict the next word.</p>
+<h3>Our experiment</h3>
+<p>We will compare three approaches on the same cleaned Aegis data:</p>
+<ul>
+<li><strong>TF-IDF baseline (Module 2):</strong> Learn a classifier from statistical text features.</li>
+<li><strong>Frozen DistilBERT:</strong> Keep the pretrained encoder unchanged and train only a new safety classification head. Are its existing features already useful?</li>
+<li><strong>Full fine-tuning:</strong> Start from the same pretrained checkpoint, but train both the encoder and the new head. Can adapting the representations improve classification enough to justify the extra cost?</li>
+</ul>
+<p>The chosen DistilBERT architecture (six layers, 12 heads per layer, hidden size 768) is already defined. Its embeddings and Transformer weights are pretrained; its new safety head needs training. We decide which parameters to update, and the labeled data and loss guide those updates.</p>
+<h3>The big picture</h3>
+<p>Each Aegis training example contains a prompt and a label (0 = safe, 1 = unsafe).</p>
+<ol>
+<li><strong>Represent:</strong> Tokenize the prompt and pass its tokens through the pretrained encoder.</li>
+<li><strong>Predict:</strong> Feed one contextual prompt vector into the classification head to get two scores.</li>
+<li><strong>Learn:</strong> Compare the scores with the known label, calculate a loss, and update the selected parameters.</li>
+<li><strong>Evaluate:</strong> Measure performance on unseen validation prompts and compare training cost.</li>
+</ol>
+<p>This is the same supervised learning workflow we used in Module 2, with a different feature extractor. By the end of this chapter, we will have working classifiers and a reason to explore <strong>LoRA (Low-Rank Adaptation)</strong>, a way to adapt selected pretrained layers without training all their original weights, in Module 5.</p>
+</div>
 
-<section class="lesson-section" id="setup" data-title="Set up the experiment"><div class="section-kicker">Lesson 4.1</div><h2 class="lesson-heading">Set up the experiment</h2><p class="section-summary">Install dependencies and load our fixed benchmark.</p>
-<p>Use a GPU runtime in Colab (Runtime → Change runtime type → GPU). PyTorch is already installed. The pinned Transformers and PEFT versions are intended to work together. Colab may warn about unrelated preinstalled packages, such as Diffusers or Gradio; if imports fail, restart the runtime, then rerun setup. The dataset contains potentially disturbing text. We display aggregate statistics and benign invented examples only. Review the <a href="https://huggingface.co/datasets/nvidia/Aegis-AI-Content-Safety-Dataset-2.0" target="_blank" rel="noopener">dataset card</a>.</p>
+<section class="lesson-section" id="setup" data-title="Set up the experiment"><div class="section-kicker">Lesson 4.1</div><h2 class="lesson-heading">Set up the experiment</h2><p class="section-summary">Prepare a fair comparison using the same data, labels and experiment settings.</p>
+<p>We need two things before training: the software to run the pretrained model, and a consistent dataset to compare our approaches. Use a GPU runtime in Colab (Runtime → Change runtime type → GPU). PyTorch is already installed. The pinned Transformers and PEFT versions are intended to work together. Colab may warn about unrelated preinstalled packages, such as Diffusers or Gradio; if imports fail, restart the runtime, then rerun setup.</p>
+<p>The dataset contains potentially disturbing text. We display aggregate statistics and benign invented examples only. Review the <a href="https://huggingface.co/datasets/nvidia/Aegis-AI-Content-Safety-Dataset-2.0" target="_blank" rel="noopener">dataset card</a>.</p>
 <div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [01]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="1" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="o">%</span><span class="n">pip</span> <span class="n">install</span> <span class="o">-</span><span class="n">q</span> <span class="s2">"transformers==4.55.4"</span> <span class="s2">"peft==0.17.1"</span> <span class="s2">"datasets&gt;=3,&lt;5"</span> <span class="n">numpy</span> <span class="n">pandas</span> <span class="n">matplotlib</span> <span class="n">scikit</span><span class="o">-</span><span class="n">learn</span> <span class="n">joblib</span>
 </pre></div>
 <textarea hidden id="code-1">%pip install -q &quot;transformers==4.55.4&quot; &quot;peft==0.17.1&quot; &quot;datasets&gt;=3,&lt;5&quot; numpy pandas matplotlib scikit-learn joblib</textarea></div>
-<p>Smoke uses up to 256 training examples to debug; tutorial uses up to 4,000; full uses all eligible training examples. Validation stays fixed. Use the same profile and settings in each module. Colab local files disappear when the runtime ends: save the entire btbb_artifacts directory privately and restore it next time, or let the notebook rebuild missing checkpoints. Use a new artifact directory if settings change. The <a href="https://github.com/Beier-H/beyond-the-black-box/blob/main/project/safety_lab.py" target="_blank" rel="noopener">shared implementation</a> is readable, and important functions are reproduced throughout the lessons. Module 8 includes all functions directly.</p>
+<h3>What are we loading?</h3>
+<p>The shared <code>safety_lab.py</code> module contains repeatable data preparation, training and evaluation functions. <code>load_splits</code> uses the cleaned Aegis prompts, maps the labels to 0 and 1, and removes overlapping normalized text keys across splits. We use the training set to learn, the validation set to compare methods, and reserve the test set for the final evaluation.</p>
+<p>Choose an experiment budget:</p>
+<ul>
+<li><code>smoke</code>: up to 256 training examples to check that the code works.</li>
+<li><code>tutorial</code>: up to 4,000 examples for learning.</li>
+<li><code>full</code>: all eligible training examples.</li>
+</ul>
+<p>Validation stays fixed. <code>MAX_LENGTH=128</code> limits each tokenized prompt, including special tokens; <code>BATCH_SIZE=16</code> is the number of prompts in a mini-batch. The manifest records these settings, split fingerprints and training configuration so we can compare models consistently.</p>
+<p>Colab's local files disappear when the runtime ends. Save the entire <code>btbb_artifacts</code> directory privately and restore it next time, or let later notebooks rebuild missing checkpoints. Use a new artifact directory if settings change. The <a href="https://github.com/Beier-H/beyond-the-black-box/blob/main/project/safety_lab.py" target="_blank" rel="noopener">shared implementation</a> is readable; important training functions are also reproduced below.</p>
 <div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [02]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="2" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">urllib.request</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -174,12 +207,18 @@ splits = lab.load_splits(PROFILE)
 manifest = lab.setup_experiment(splits, ROOT, PROFILE, MAX_LENGTH, BATCH_SIZE)
 print({k: len(v) for k, v in splits.items()})</textarea></div>
 <button class="complete-button" type="button" data-complete="setup"><span class="complete-box">✓</span><span>Mark lesson complete</span></button></section>
-<section class="lesson-section" id="head" data-title="From encoder to classifier"><div class="section-kicker">Lesson 4.2</div><h2 class="lesson-heading">From encoder to classifier</h2><p class="section-summary">Convert contextual features into two logits.</p>
-<p>DistilBERT&#x27;s encoder produces a tensor $H\in\mathbb R^{B\times T\times768}$. The sequence classifier uses the first token position ([CLS]), passes its contextual vector through a linear layer, ReLU, dropout and a final linear layer.</p>
-<div class="math-display">$$h=H_{:,0,:}\in\mathbb R^{B\times768}$$</div>
+<section class="lesson-section" id="head" data-title="From encoder to classifier"><div class="section-kicker">Lesson 4.2</div><h2 class="lesson-heading">From encoder to classifier</h2><p class="section-summary">Turn DistilBERT's contextual features into a prediction for the whole prompt.</p>
+<h3>Why does the encoder need a classification head?</h3>
+<p>Recall the final output of Module 3: every token has a 768-dimensional contextual vector. But our label belongs to the entire prompt, not each word.</p>
+<p>DistilBERT's sequence classification model takes the final contextual vector at the first position, <code>[CLS]</code>. Because this token has passed through the attention layers, its vector can contain information about the other tokens in the prompt.</p>
+<p>For a batch of $B$ prompts and $T$ token positions:</p>
+<div class="math-display">$$H\in\mathbb R^{B\times T\times768},
+\qquad h=H_{:,0,:}\in\mathbb R^{B\times768}.$$</div>
+<p>Next, a small neural network (the <strong>classification head</strong>) maps each prompt vector to two logits, one for each class.</p>
 <div class="math-display">$$Z=\operatorname{Dropout}(\operatorname{ReLU}(hW_1+b_1))W_2+b_2
-\in\mathbb R^{B\times2}$$</div>
-<p>In row-vector notation $W_1$ is 768 × 768 and $W_2$ is 768 × 2. PyTorch stores linear weights with output features first. The encoder is pretrained, but the new classification head starts with random weights. Neither logit is a probability.</p>
+\in\mathbb R^{B\times2}.$$</div>
+<p>The shapes are 768 → 768 → 2. The first linear layer mixes features, ReLU introduces nonlinearity, dropout helps regularize training, and the final linear layer produces the two raw class scores. PyTorch stores linear weights with output features first.</p>
+<p>The encoder's weights already come from pretraining, but the new head's weights start randomly initialized. We must train it before trusting the logits. We are not asking DistilBERT to generate text.</p>
 <div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [04]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="4" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">AutoTokenizer</span><span class="p">,</span> <span class="n">AutoModelForSequenceClassification</span>
 <span class="n">tokenizer</span> <span class="o">=</span> <span class="n">AutoTokenizer</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="n">lab</span><span class="o">.</span><span class="n">MODEL_ID</span><span class="p">)</span>
 <span class="n">model</span> <span class="o">=</span> <span class="n">AutoModelForSequenceClassification</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span>
@@ -211,15 +250,31 @@ print(&quot;Token IDs:&quot;, toy[&quot;input_ids&quot;].shape)
 print(&quot;Encoder output:&quot;, hidden.shape)
 print(&quot;First position:&quot;, hidden[:,0,:].shape)
 print(&quot;Logits:&quot;, logits.shape)</textarea></div>
-<p>Double-star dictionary unpacking passes input_ids and attention_mask as keyword arguments. The encoder returns last_hidden_state; the classification model returns logits. eval() disables dropout, while no_grad() prevents tracking a computation graph. Neither operation trains the model.</p>
+<h3>Read the code and its output</h3>
+<ul>
+<li><code>AutoTokenizer.from_pretrained(...)</code> loads the existing vocabulary and tokenization rules.</li>
+<li><code>AutoModelForSequenceClassification.from_pretrained(..., num_labels=2)</code> loads the pretrained encoder and creates a two-class head. A warning about newly initialized classifier weights is expected.</li>
+<li><code>model.distilbert(<strong>toy)</code> runs only the encoder. <code></strong>toy</code> unpacks the input IDs and attention mask as named arguments; <code>.last_hidden_state</code> retrieves its final token vectors.</li>
+<li><code>hidden[:,0,:]</code> selects the first token from every prompt. <code>model(**toy).logits</code> runs the complete classifier and returns two scores per prompt.</li>
+<li><code>model.eval()</code> disables dropout; <code>torch.no_grad()</code> avoids building the gradient graph.</li>
+</ul>
+<p>For two inputs, the head returns shape $(2,2)$: two prompts, two logits each. This is a demonstration of the forward pass only, not a trained safety prediction.</p>
 <button class="complete-button" type="button" data-complete="head"><span class="complete-box">✓</span><span>Mark lesson complete</span></button></section>
-<section class="lesson-section" id="loss" data-title="Softmax and cross-entropy"><div class="section-kicker">Lesson 4.3</div><h2 class="lesson-heading">Softmax and cross-entropy</h2><p class="section-summary">Connect the two class logits to Module 2&#x27;s sigmoid.</p>
-<p>Given two logits, the estimated unsafe probability is</p>
-<div class="math-display">$$p_1=\frac{e^{z_1}}{e^{z_0}+e^{z_1}}=\sigma(z_1-z_0).$$</div>
-<p>Softmax depends on the difference of the logits. For labels $y_i\in\{0,1\}$, the average cross-entropy and its gradient are</p>
-<div class="math-display">$$L=-\frac1B\sum_i\log p_{i,y_i},
-\qquad \frac{\partial L}{\partial z_{ij}}=\frac{p_{ij}-\mathbf1[j=y_i]}{B}.$$</div>
-<p>PyTorch&#x27;s cross_entropy accepts raw logits and integer class labels, using a stable log-softmax internally. Do not apply softmax before cross_entropy.</p>
+<section class="lesson-section" id="loss" data-title="Softmax and cross-entropy"><div class="section-kicker">Lesson 4.3</div><h2 class="lesson-heading">Softmax and cross-entropy</h2><p class="section-summary">Convert scores into class probabilities and measure how wrong a prediction is.</p>
+<h3>How do we know if a prediction is good?</h3>
+<p>We now have two raw scores, $z_0$ for safe and $z_1$ for unsafe. Softmax converts them into two probabilities whose sum is 1.</p>
+<div class="math-display">$$p_1=\frac{e^{z_1}}{e^{z_0}+e^{z_1}}
+=\frac{1}{1+e^{-(z_1-z_0)}}.$$</div>
+<p>Notice the connection to Module 2: two-class softmax is equivalent to a sigmoid applied to the difference of the logits. For example, logits $[1,2]$ give an unsafe score of approximately 0.731. At a threshold of 0.5 this predicts unsafe. These are estimated probabilities, not guaranteed calibrated confidence.</p>
+<h3>What objective should the optimizer minimize?</h3>
+<p>Aegis gives us the true label $y$. Cross-entropy penalizes the model when it assigns a low probability to that correct class:</p>
+<div class="math-display">$$L=-\frac1B\sum_{i=1}^B\log p_{i,y_i}.$$</div>
+<p>For one unsafe example, predicting $p_1=0.9$ gives loss $-\log(0.9)\approx0.105$; predicting $p_1=0.1$ gives loss $-\log(0.1)\approx2.303$. Minimizing the loss encourages higher probabilities for the correct labels.</p>
+<p>As in Module 2, the derivative has a simple form:</p>
+<div class="math-display">$$\frac{\partial L}{\partial z_{ij}}
+=\frac{p_{ij}-\mathbf1[j=y_i]}{B}.$$</div>
+<p>This gradient tells us how to change the logits to reduce the loss. Backpropagation carries that information to the trainable weights.</p>
+<p>PyTorch's <code>F.cross_entropy(logits, labels)</code> combines a numerically stable log-softmax with the loss. Pass raw logits and integer labels, not probabilities.</p>
 <div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [05]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="5" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch.nn.functional</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">F</span>
 <span class="n">z</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([[</span><span class="mf">1.</span><span class="p">,</span><span class="mf">2.</span><span class="p">],[</span><span class="mf">2.</span><span class="p">,</span><span class="mf">0.</span><span class="p">]],</span> <span class="n">requires_grad</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">y</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">])</span>
@@ -241,10 +296,26 @@ expected = (p.detach()-F.one_hot(y,2))/len(y)
 print(&quot;Unsafe probabilities:&quot;, p[:,1].detach())
 print(&quot;Gradient:&quot;,z.grad)
 assert torch.allclose(z.grad,expected)</textarea></div>
-<p>dim=-1 normalizes along the last dimension (classes), not across prompts. backward() stores gradients in .grad; detach() makes a tensor disconnected from the computation graph. The assertion checks our analytic derivative.</p>
+<p>The toy example starts with two predictions (two rows of <code>z</code>) and labels <code>[1,0]</code>. It does not train an encoder; it isolates the last part of the computation graph.</p>
+<ul>
+<li><code>softmax(dim=-1)</code>: normalize across the two classes in each row, not across prompts.</li>
+<li><code>loss.backward()</code>: compute the derivative with respect to the logits and store it in <code>z.grad</code>.</li>
+<li><code>F.one_hot(y,2)</code>: encode each known class as a vector, so we can calculate the analytic gradient.</li>
+<li><code>detach()</code>: obtain the current values without tracking further gradients. <code>torch.allclose</code> checks that our formula and autograd agree.</li>
+</ul>
+<p>No optimizer is needed here because we are checking the gradient, not updating parameters.</p>
 <button class="complete-button" type="button" data-complete="loss"><span class="complete-box">✓</span><span>Mark lesson complete</span></button></section>
-<section class="lesson-section" id="batch" data-title="Dataset, DataLoader and collator"><div class="section-kicker">Lesson 4.4</div><h2 class="lesson-heading">Dataset, DataLoader and collator</h2><p class="section-summary">Create dynamic mini-batches of token IDs and labels.</p>
-<p>Dataset maps one index to one example. DataLoader gathers examples into batches and calls a collate function. This function tokenizes the current batch and pads to its longest sequence, capped by max_length. Inputs and attention masks have shape (B,T), labels have shape (B,). Integer labels must be torch.long. Training shuffles examples; validation preserves order to align scores with labels.</p>
+<section class="lesson-section" id="batch" data-title="Dataset, DataLoader and collator"><div class="section-kicker">Lesson 4.4</div><h2 class="lesson-heading">Dataset, DataLoader and collator</h2><p class="section-summary">Prepare labeled prompts in the tensor shapes our model and loss expect.</p>
+<h3>Why do we need a DataLoader?</h3>
+<p>Our Aegis data is a table of strings and labels. The Transformer expects a batch of token ID tensors, while the loss expects the corresponding class labels. Prompts have different lengths, so we cannot simply stack them as equal-sized vectors.</p>
+<p>The following three pieces solve this problem:</p>
+<ul>
+<li><code>Dataset</code> represents our rows. <code>__len__</code> returns the number of examples and <code>__getitem__(i)</code> retrieves the text and label at row $i$.</li>
+<li><code>DataLoader</code> gathers a group of examples and iterates through batches.</li>
+<li><code>collate_fn</code> assembles each group into model inputs: tokenize, truncate if necessary, pad to the longest sequence in the current batch, and return PyTorch tensors.</li>
+</ul>
+<p>The result is an input ID tensor and an attention mask of shape $(B,T)$, plus a label tensor of shape $(B,)$. The labels use <code>torch.long</code> because cross-entropy expects integer class indices.</p>
+<p>Training shuffles examples; validation preserves row order so we can match predictions with their ground-truth labels.</p>
 <div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [06]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="6" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">make_loader</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">tokenizer</span><span class="p">,</span> <span class="n">max_length</span><span class="p">,</span> <span class="n">batch_size</span><span class="p">,</span> <span class="n">shuffle</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">torch.utils.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dataset</span><span class="p">,</span> <span class="n">DataLoader</span>
@@ -295,10 +366,22 @@ toy_loader = make_loader(toy_frame,tokenizer,128,2)
 inputs, labels = next(iter(toy_loader))
 print({k:tuple(v.shape) for k,v in inputs.items()})
 print(labels, labels.dtype)</textarea></div>
-<p>next(iter(loader)) retrieves the first batch. zip(*examples) separates the texts from the labels. The real loader uses the Aegis labels; we only print toy inputs.</p>
+<p><code>next(iter(toy_loader))</code> retrieves the first mini-batch. Inside the collator, <code>zip(*examples)</code> separates the list of (text, label) pairs into texts and labels. We tokenize only the current batch, so short prompts do not need to be padded to the dataset's maximum length.</p>
+<p>The toy batch demonstrates the exact input structure the real Aegis training loop will receive; the real prompts are not printed.</p>
 <button class="complete-button" type="button" data-complete="batch"><span class="complete-box">✓</span><span>Mark lesson complete</span></button></section>
-<section class="lesson-section" id="freeze" data-title="Frozen encoder and full fine-tuning"><div class="section-kicker">Lesson 4.5</div><h2 class="lesson-heading">Frozen encoder and full fine-tuning</h2><p class="section-summary">Choose which weights are updated.</p>
-<p>A frozen encoder supplies pretrained features; only the randomly initialized head learns. Full fine-tuning updates both encoder and head. Freezing reduces gradient and optimizer memory but prevents the internal representations from adapting to safety. requires_grad_(False) disables parameter gradients; eval() instead affects dropout. We set encoder eval during frozen training. The head can tolerate a larger learning rate than a pretrained encoder.</p>
+<section class="lesson-section" id="freeze" data-title="Frozen encoder and full fine-tuning"><div class="section-kicker">Lesson 4.5</div><h2 class="lesson-heading">Frozen encoder and full fine-tuning</h2><p class="section-summary">Decide which parameters the safety loss is allowed to update.</p>
+<h3>Do we actually need to change the pretrained model?</h3>
+<p>We have a head that needs to learn a safety decision and an encoder that already represents language. There are two reasonable training strategies.</p>
+<p><strong>Frozen encoder (feature extraction):</strong> use DistilBERT as a fixed feature extractor. The encoder still runs all six Transformer layers during every forward pass, but we train only the new head. This saves gradient and optimizer memory. If the existing representations already separate safe and unsafe prompts, it may work well.</p>
+<p><strong>Full fine-tuning:</strong> initialize from the same pretrained model and allow the safety loss to update both the encoder and the head. This can make the internal representations more useful for safety detection, but requires more trainable parameters and computation. It is not the same as training a model from scratch.</p>
+<p>Let $\theta$ be the pretrained encoder parameters and $\phi$ the new head parameters. Both strategies minimize the same classification loss $L(\theta,\phi)$.</p>
+<ul>
+<li>Frozen: optimize $\phi$ while holding $\theta$ fixed.</li>
+<li>Full: optimize both $\theta$ and $\phi$.</li>
+</ul>
+<h3>Freezing in PyTorch</h3>
+<p><code>model.distilbert.requires_grad_(False)</code> tells PyTorch not to compute parameter gradients for the encoder. The classification head remains trainable. This is different from <code>model.eval()</code>, which controls behavior such as dropout, not whether weights can learn. During frozen training we also set the encoder to evaluation mode.</p>
+<p>The code below checks exactly which parameters remain trainable. This distinction is the foundation for understanding LoRA in the next module.</p>
 <div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [08]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="8" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="n">model</span><span class="o">.</span><span class="n">distilbert</span><span class="o">.</span><span class="n">requires_grad_</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
 <span class="k">for</span> <span class="n">name</span><span class="p">,</span><span class="n">p</span> <span class="ow">in</span> <span class="n">model</span><span class="o">.</span><span class="n">named_parameters</span><span class="p">():</span>
     <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">requires_grad</span><span class="p">:</span>
@@ -314,18 +397,24 @@ for name,p in model.named_parameters():
 trainable,total = lab.parameter_counts(model)
 print(f&quot;{trainable:,} / {total:,} trainable ({trainable/total:.2%})&quot;)
 del model</textarea></div>
-<p>named_parameters() yields names and tensors. numel() counts scalar entries, so parameter counts are not layer counts.</p>
+<p>Every item from <code>model.named_parameters()</code> is a parameter name and a tensor. The flag <code>p.requires_grad</code> identifies the trainable parameters, and <code>numel()</code> counts the scalar entries in each tensor.</p>
+<p>Notice that only the new head's linear layers appear in this frozen example, not the attention matrices or FFN weights. The encoder is still part of the model; its saved weights are just not updated. <code>del model</code> releases this demonstration model before we build models for the actual experiment.</p>
 <button class="complete-button" type="button" data-complete="freeze"><span class="complete-box">✓</span><span>Mark lesson complete</span></button></section>
-<section class="lesson-section" id="train" data-title="Implement one training epoch"><div class="section-kicker">Lesson 4.6</div><h2 class="lesson-heading">Implement one training epoch</h2><p class="section-summary">Read the real forward, backward, and optimizer loop.</p>
-<p>AdamW is a gradient-based optimizer that adapts steps using running first and second gradient moments and decouples weight decay from those steps. An epoch visits every training example once.</p>
-<ul>
-<li>optimizer.zero_grad clears the previous batch&#x27;s accumulated gradients.</li>
-<li>model(**inputs) executes the forward pass. Cross-entropy maps logits and labels to a scalar.</li>
-<li>loss.backward computes gradients through the trainable parameters.</li>
-<li>clip_grad_norm_ rescales the combined gradient norm if above 1; it does not clip the weights.</li>
-<li>optimizer.step applies AdamW&#x27;s parameter update.</li>
-</ul>
-<p>The epoch mean weights batch losses by number of examples. Moving tensors and model to the same device avoids device mismatch. loss.item() extracts the scalar for logging, not for differentiation.</p>
+<section class="lesson-section" id="train" data-title="Implement one training epoch"><div class="section-kicker">Lesson 4.6</div><h2 class="lesson-heading">Implement one training epoch</h2><p class="section-summary">Put the forward pass, classification loss and parameter updates together.</p>
+<h3>How does the classifier learn from Aegis?</h3>
+<p>For each mini-batch, we give the model the prompts and compare its output against their known labels. The model uses its current weights to predict, and the optimizer changes the trainable weights to reduce future prediction error.</p>
+<p>An <strong>epoch</strong> is one pass through the training set. We repeat the following steps for every mini-batch:</p>
+<ol>
+<li><code>optimizer.zero_grad(set_to_none=True)</code>: clear accumulated gradients from the previous batch.</li>
+<li><code>model(**inputs).logits</code>: forward pass through the encoder and head.</li>
+<li><code>F.cross_entropy(logits, labels)</code>: calculate a scalar loss.</li>
+<li><code>loss.backward()</code>: apply the chain rule through the computation graph to calculate gradients for the trainable parameters.</li>
+<li><code>clip_grad_norm_(..., max_norm=1.0)</code>: rescale the combined gradient norm if it exceeds 1, helping avoid overly large updates.</li>
+<li><code>optimizer.step()</code>: use those gradients to update the parameters.</li>
+</ol>
+<p>We use <strong>AdamW</strong>, a gradient-based optimizer that adjusts its steps using running estimates of gradient means and squared gradients, with decoupled weight decay. Think of it as an extension of SGD, not a different learning objective.</p>
+<p><code>model.train()</code> enables training behavior such as dropout. For the frozen strategy, we then switch the encoder back to evaluation mode. Inputs and labels must be on the same device as the model.</p>
+<p>The function returns the average loss over training examples, weighting batches by their sizes. <code>loss.item()</code> extracts a number for logging; backpropagation uses the original loss tensor.</p>
 <div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [09]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="9" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">train_epoch</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">loader</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">,</span> <span class="n">device</span><span class="p">,</span> <span class="n">mode</span><span class="p">):</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">torch.nn.functional</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">F</span>
@@ -367,7 +456,16 @@ del model</textarea></div>
         losses += loss.item() * len(labels)
         seen += len(labels)
     return losses / seen</textarea></div>
-<p>The next function builds the tokenizer, model, loaders and AdamW optimizer; it calls train_epoch, evaluates in inference mode, and saves the trained checkpoint. The saved validation arrays preserve row order.</p>
+<h3>From one epoch to a complete experiment</h3>
+<p>The next function connects everything we have built:</p>
+<ul>
+<li>Create a fresh pretrained model in the chosen training mode, and build training and validation loaders.</li>
+<li>Give AdamW only parameters where <code>requires_grad=True</code>. The frozen head uses learning rate $10^{-3}$; full fine-tuning uses a smaller $2\times10^{-5}$ to avoid large changes to pretrained weights.</li>
+<li>Repeat <code>train_epoch</code> for the configured number of epochs.</li>
+<li>Run validation in evaluation/inference mode and collect the unsafe-class scores, without updating weights.</li>
+<li>Save the model, tokenizer, training history, validation scores and aggregate metrics for later modules.</li>
+</ul>
+<p>The function is shown here so you can read the algorithm rather than treating training as a black box. The experiment cell after it calls <code>lab.ensure_models</code>, which uses the same training logic in the shared module or reuses matching saved artifacts.</p>
 <div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [10]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="10" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">train_transformer</span><span class="p">(</span><span class="n">splits</span><span class="p">,</span> <span class="n">root</span><span class="p">,</span> <span class="n">mode</span><span class="p">,</span> <span class="n">manifest</span><span class="p">):</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">AutoTokenizer</span>
@@ -432,9 +530,10 @@ del model</textarea></div>
 </pre></div>
 <textarea hidden id="code-11">results = lab.ensure_models(splits,ROOT,manifest,modes=(&quot;tfidf&quot;,&quot;frozen&quot;,&quot;full&quot;))
 print(pd.DataFrame(results).T[[&quot;accuracy&quot;,&quot;precision&quot;,&quot;recall&quot;,&quot;f1&quot;,&quot;average_precision&quot;]].round(4))</textarea></div>
-<p>This trains on identical eligible training records. Full fine-tuning can be slow on CPU. Checkpoints and validation scores are kept locally. No test scores are computed.</p>
+<p>We have now asked the shared pipeline to train or reuse three models: TF-IDF, frozen DistilBERT and full fine-tuning. They use the same eligible training and validation records for this profile. Full fine-tuning can be slow on CPU; a matching saved checkpoint avoids repeating the work.</p>
+<p>All scores here are validation results, not the final test results. We will compare the methods before selecting a model and decision threshold in Module 6.</p>
 <button class="complete-button" type="button" data-complete="train"><span class="complete-box">✓</span><span>Mark lesson complete</span></button></section>
-<section class="lesson-section" id="compare" data-title="Compare validation performance and cost"><div class="section-kicker">Lesson 4.7</div><h2 class="lesson-heading">Compare validation performance and cost</h2><p class="section-summary">Interpret model results without assuming a winner.</p>
+<section class="lesson-section" id="compare" data-title="Compare validation performance and cost"><div class="section-kicker">Lesson 4.7</div><h2 class="lesson-heading">Compare validation performance and cost</h2><p class="section-summary">Determine whether better representations or additional training justify their cost.</p>
 <div class="notebook-cell"><div class="cell-toolbar"><span><span class="cell-n">In [12]</span> <span class="cell-lang">Python</span></span><button class="copy-button" type="button" data-copy="12" aria-label="Copy Python code">Copy</button></div><div class="highlight"><pre><span></span><span class="n">rows</span> <span class="o">=</span> <span class="p">[</span><span class="n">lab</span><span class="o">.</span><span class="n">read_json</span><span class="p">(</span><span class="n">ROOT</span><span class="o">/</span><span class="n">m</span><span class="o">/</span><span class="s2">"result.json"</span><span class="p">)</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"tfidf"</span><span class="p">,</span><span class="s2">"frozen"</span><span class="p">,</span><span class="s2">"full"</span><span class="p">)]</span>
 <span class="n">table</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([{</span><span class="s2">"mode"</span><span class="p">:</span><span class="n">r</span><span class="p">[</span><span class="s2">"mode"</span><span class="p">],</span><span class="s2">"trainable"</span><span class="p">:</span><span class="n">r</span><span class="p">[</span><span class="s2">"trainable_parameters"</span><span class="p">],</span>
                       <span class="s2">"seconds"</span><span class="p">:</span><span class="n">r</span><span class="p">[</span><span class="s2">"seconds"</span><span class="p">],</span><span class="o">**</span><span class="n">r</span><span class="p">[</span><span class="s2">"metrics"</span><span class="p">]}</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">])</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"mode"</span><span class="p">)</span>
@@ -454,7 +553,18 @@ table[&quot;average_precision&quot;].plot.bar(ax=ax[0],ylim=(0,1),title=&quot;Va
 table[&quot;trainable&quot;].plot.bar(ax=ax[1],logy=True,title=&quot;Trainable parameters&quot;)
 plt.tight_layout()
 plt.show()</textarea></div>
-<p><strong>Try it:</strong> explain why lower training loss need not mean higher validation F1. Compare which parameters learn in each method. Experiment with training size or learning rate in a separate directory. The next module adds a fourth model with low-rank adaptation.</p>
+<h3>What do the results tell us?</h3>
+<ul>
+<li><strong>F1:</strong> how well the model balances precision and recall for unsafe prompts at the current 0.5 threshold.</li>
+<li><strong>Average precision (AP):</strong> how well unsafe prompts are ranked above safe prompts across thresholds.</li>
+<li><strong>Trainable parameters:</strong> the number of scalar weights we allow the optimizer to change, not the total size of the model.</li>
+<li><strong>Seconds:</strong> recorded experiment runtime on your device. For a fair timing comparison, use the same hardware and profile.</li>
+</ul>
+<p>If the frozen encoder outperforms TF-IDF, the pretrained contextual features add value. If full fine-tuning improves on the frozen model, adapting the encoder may help with this task. Neither result is guaranteed: a larger trainable model can overfit, and lower training loss need not mean higher validation F1.</p>
+<p><strong>Try it:</strong> compare the three models' validation AP and F1 alongside the runtime and parameter counts. What does the evidence suggest? Change training size or learning rate only in a separate experiment directory.</p>
+<h3>Why do we need LoRA next?</h3>
+<p>Freezing is efficient, but cannot adapt the encoder's weights. Full fine-tuning can adapt them, but updates tens of millions of parameters. Could we keep the pretrained weights fixed and learn a smaller adjustment to them instead?</p>
+<p>That is the motivation for <strong>LoRA (Low-Rank Adaptation)</strong>. In Module 5, we will use trainable low-rank matrices to adapt selected query and value projections in DistilBERT, while also training the new classification head. We will add that method to our comparison and measure the tradeoff between validation performance and training cost.</p>
 <button class="complete-button" type="button" data-complete="compare"><span class="complete-box">✓</span><span>Mark lesson complete</span></button></section><nav class="module-transition" aria-label="Adjacent modules"><a href="transformer.html"><small>Previous module</small><strong>3 · Inside the Transformer</strong></a><a href="lora.html"><small>Next module</small><strong>5 · Parameter-efficient fine-tuning</strong></a></nav>
 <footer class="footer">Beyond the Black Box · An independent learning and research project. Not affiliated with NVIDIA, PyTorch or Google Colab.</footer>
 </main>
